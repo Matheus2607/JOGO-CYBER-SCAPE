@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Meu Jogo</title>
+</head>
+
+<body style="margin:0; overflow:hidden;">
+
+<!-- 🎮 TELA DO JOGO -->
+<iframe id="game" src="jog.html"
+style="width:100%; height:100vh; border:none;"></iframe>
+
+<!-- 🎵 MUSICA GLOBAL -->
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+let started = false;
+
+window.addEventListener("message", (e) => {
+
+    if(e.data === "startMusic" && !started){
+        music.volume = 0.3;
+
+        music.play().then(()=>{
+            started = true;
+        }).catch(()=>{});
+    }
+
+    if(e.data === "stopMusic"){
+        music.pause();
+        music.currentTime = 0;
+        started = false;
+    }
+
+});
+</script>
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+/* 🔫 LASER SCI-FI REAL */
+function playLaserSound(){
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    // formato mais agressivo
+    osc.type = "sawtooth";
+
+    // 🔥 começa alto e desce rápido (efeito laser)
+    osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.15);
+
+    // 🔊 envelope (som curto e punchy)
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+}
+
+/* 🔥 escuta evento do jogo */
+window.addEventListener("message", (e)=>{
+    if(e.data === "clickSound"){
+        playLaserSound();
+    }
+});
+
+window.addEventListener("message", (e) => {
+
+    if(e.data === "startMusic" && !started){
+        music.volume = 0.3;
+
+        music.play().then(()=>{
+            started = true;
+        }).catch(()=>{});
+    }
+
+    // 🔥 ADICIONA ISSO
+    if(e.data === "stopMusic"){
+        music.pause();
+        music.currentTime = 0;
+        started = false;
+    }
+
+});
+
+</script>
+<script>
+/* 🔊 SOM DE UI (botão / escolha) */
+function playUISound(){
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "triangle";
+
+    // sobe ao invés de descer (diferente do laser)
+    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.12);
+
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.12);
+}
+
+/* 🔥 ESCUTA OS DOIS TIPOS */
+window.addEventListener("message", (e)=>{
+
+    if(e.data === "clickSound"){
+        playLaserSound(); // já existe
+    }
+
+    if(e.data === "uiSound"){
+        playUISound();
+    }
+
+});
+</script>
+
+</body>
+</html>

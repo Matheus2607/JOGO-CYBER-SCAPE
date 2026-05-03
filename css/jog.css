@@ -1,0 +1,220 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron', sans-serif;
+    user-select:none;
+    -webkit-user-select:none;
+    -ms-user-select:none;
+}
+
+body{
+    background:black;
+    overflow:hidden;
+}
+
+/* CONTAINER PRINCIPAL */
+.container{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+}
+
+/* IMAGEM DE FUNDO */
+.bg{
+    position:absolute;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:0;
+}
+
+/* CHÃO / FOREGROUND */
+#foreground{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    z-index:2;
+    pointer-events:none;
+}
+
+/* PERSONAGEM */
+#player{
+    position:absolute;
+    bottom:0; /* JS controla depois */
+    left:150px;
+    z-index:5;
+    pointer-events:none;
+}
+
+/* BOTÃO INTEGRADO */
+#playBtn{
+    position:absolute;
+    bottom:18%;
+    left:50%;
+    transform:translateX(-50%);
+    
+    padding:18px 70px;
+    font-size:1.4rem;
+    letter-spacing:2px;
+    color:white;
+    background:rgba(0,150,255,0.2);
+    border:2px solid #00c3ff;
+    border-radius:12px;
+    backdrop-filter:blur(6px);
+    
+    box-shadow:
+        0 0 10px #00c3ff,
+        0 0 20px #00c3ff,
+        0 0 40px #0077ff;
+        
+    cursor:pointer;
+    transition:0.3s;
+    overflow:hidden;
+    z-index:10;
+}
+
+#playBtn:hover{
+    transform:translateX(-50%) scale(1.08);
+    box-shadow:
+        0 0 20px #00c3ff,
+        0 0 40px #00c3ff,
+        0 0 80px #0077ff;
+}
+
+#playBtn::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:40%;
+    height:100%;
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.9),
+        transparent
+    );
+    transform:skewX(-20deg);
+    animation:lightning 2.5s infinite;
+}
+
+@keyframes lightning{
+    0%{ left:-100%; }
+    50%{ left:150%; }
+    100%{ left:150%; }
+}
+
+.energy{
+    animation:energyPulse 0.5s ease-out;
+}
+
+@keyframes energyPulse{
+    0%{ box-shadow:0 0 20px #00c3ff; }
+    50%{
+        box-shadow:
+            0 0 100px #00ffff,
+            0 0 200px #0077ff;
+    }
+    100%{ box-shadow:0 0 20px #00c3ff; }
+}
+
+/* TRANSIÇÃO */
+.transition-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle, rgba(0,255,255,0.8) 0%, black 70%);
+    opacity:0;
+    pointer-events:none;
+    z-index:999;
+}
+
+.show-transition{
+    animation:portalOpen 1.2s forwards ease-in-out;
+}
+
+@keyframes portalOpen{
+    0%{
+        opacity:0;
+        transform:scale(0.5);
+        filter:blur(0px);
+    }
+    40%{
+        opacity:1;
+        transform:scale(1.2);
+        filter:blur(4px);
+    }
+    100%{
+        opacity:1;
+        transform:scale(3);
+        filter:blur(20px);
+    }
+}
+
+.zoom-out{
+    animation:zoomOut 1.2s forwards ease-in-out;
+}
+
+@keyframes zoomOut{
+    0%{ transform:scale(1); }
+    100%{ transform:scale(1.15); filter:blur(8px); }
+}
+
+/* TELA DE NOME */
+.name-screen{
+    background:radial-gradient(circle, #00111a, #000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:#00ffff;
+}
+
+.name-container{
+    text-align:center;
+    animation:fadeIn 1s ease-in-out;
+}
+
+.name-container h1{
+    font-size:3rem;
+    margin-bottom:30px;
+    text-shadow:0 0 20px #00ffff;
+}
+
+#playerName{
+    padding:15px 40px;
+    font-size:1.2rem;
+    border:none;
+    outline:none;
+    background:transparent;
+    border-bottom:2px solid #00ffff;
+    color:white;
+    text-align:center;
+    letter-spacing:2px;
+    box-shadow:0 0 20px #00ffff;
+    transition:0.3s;
+}
+
+#playerName:focus{
+    box-shadow:0 0 40px #00ffff;
+}
+
+.fade-out{
+    animation:fadeOut 0.8s forwards;
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; transform:translateY(20px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+/* BLOQUEAR ARRASTAR IMAGEM */
+img{
+    pointer-events:none;
+    -webkit-user-drag:none;
+}

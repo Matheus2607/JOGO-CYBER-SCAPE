@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>AI ACCESS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron', sans-serif;
+}
+
+body{
+    height:100vh;
+    background:
+        radial-gradient(circle at 50% 40%, #06111f 0%, #000 60%),
+        linear-gradient(to bottom, #000, #02060f);
+    overflow:hidden;
+    color:#0ff;
+}
+
+/* OVERLAY */
+.overlay{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle, transparent 40%, rgba(0,0,0,0.9));
+}
+
+/* CAMERA */
+.camera{
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transform:scale(0.9);
+    opacity:0;
+    animation:enter 1.5s ease forwards;
+}
+
+@keyframes enter{
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+.camera.zoom{
+    transform:scale(1.25) rotateX(5deg);
+    transition:1.2s ease;
+}
+
+/* CARD */
+.card{
+    padding:80px;
+    border-radius:25px;
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:blur(50px);
+    box-shadow:
+        0 0 200px rgba(0,255,255,0.08),
+        inset 0 0 60px rgba(255,255,255,0.03);
+    text-align:center;
+    position:relative;
+}
+
+/* BORDA DINÂMICA */
+.card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:25px;
+    padding:1px;
+    background:linear-gradient(120deg,#0ff,transparent,#0ff);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    animation:borderFlow 4s linear infinite;
+}
+
+@keyframes borderFlow{
+    0%{filter:hue-rotate(0deg);}
+    100%{filter:hue-rotate(360deg);}
+}
+
+/* TEXT */
+.subtitle{
+    font-size:11px;
+    letter-spacing:6px;
+    opacity:0.4;
+}
+
+.title{
+    font-size:56px;
+    margin:30px 0 40px;
+    letter-spacing:12px;
+    text-shadow:
+        0 0 10px #0ff,
+        0 0 40px rgba(0,255,255,0.8);
+}
+
+/* INPUT */
+.inputBox{
+    position:relative;
+}
+
+input{
+    width:340px;
+    padding:18px;
+    background:transparent;
+    border:none;
+    border-bottom:2px solid rgba(255,255,255,0.2);
+    color:#0ff;
+    text-align:center;
+    font-size:20px;
+    outline:none;
+    transition:0.3s;
+}
+
+
+@keyframes scan{
+    to{left:100%;}
+}
+
+/* ENTER */
+.enter{
+    margin-top:18px;
+    font-size:11px;
+    opacity:0.3;
+    letter-spacing:5px;
+}
+
+/* CINEMA */
+.topBar,.bottomBar{
+    position:fixed;
+    width:100%;
+    height:0;
+    background:black;
+    transition:0.8s ease;
+}
+
+.topBar{top:0;}
+.bottomBar{bottom:0;}
+
+.cinema .topBar,
+.cinema .bottomBar{
+    height:120px;
+}
+
+/* FADE */
+.fade{
+    position:fixed;
+    inset:0;
+    background:black;
+    opacity:0;
+    transition:1.2s;
+}
+
+.fade.active{
+    opacity:1;
+}
+
+/* SHAKE REALISTA */
+@keyframes shake{
+    0%{transform:translate(0);}
+    20%{transform:translate(-3px,2px);}
+    40%{transform:translate(3px,-2px);}
+    60%{transform:translate(-2px,2px);}
+    80%{transform:translate(2px,-1px);}
+    100%{transform:translate(0);}
+}
+input{
+    position:relative;
+    z-index:20;
+}
+/* 🔥 FORÇA TOTAL: LIBERA DIGITAÇÃO */
+
+input{
+    position:relative;
+    z-index:9999;
+    pointer-events:auto;
+}
+
+/* REMOVE QUALQUER BLOQUEIO INVISÍVEL */
+.inputBox::before,
+.overlay,
+.stars,
+.star{
+    pointer-events:none !important;
+}
+
+/* GARANTE QUE O CARD FIQUE NA FRENTE */
+.card{
+    position:relative;
+    z-index:9999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="camera" id="camera">
+    <div class="card">
+        <div class="subtitle">AI SYSTEM</div>
+        <div class="title">IDENTIFY</div>
+
+        <div class="inputBox">
+            <input id="nomeInput" placeholder="DIGITE SEU NOME">
+        </div>
+
+        <div class="enter">PRESSIONE ENTER</div>
+    </div>
+</div>
+
+<div class="topBar"></div>
+<div class="bottomBar"></div>
+<div class="fade" id="fade"></div>
+
+<audio id="typeSound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-typing-on-keyboard-2546.mp3"></audio>
+<audio id="boom" src="https://assets.mixkit.co/sfx/preview/mixkit-deep-impact-951.mp3"></audio>
+
+<script>
+
+const input = document.getElementById("nomeInput");
+const fade = document.getElementById("fade");
+const camera = document.getElementById("camera");
+
+const typeSound = document.getElementById("typeSound");
+const boom = document.getElementById("boom");
+
+/* DIGITAÇÃO */
+let locked = false;
+
+input.addEventListener("keydown",(e)=>{
+    if(e.key==="Enter" && !locked){
+
+        const nome = input.value.trim();
+        if(!nome) return;
+
+        locked = true; // trava lógica (não trava o input!)
+
+        iniciar(nome);
+    }
+    window.addEventListener("click", () => {
+    if (!locked) {
+        input.focus();
+    }
+});window.onload = () => {
+    input.focus();
+};
+});
+
+/* START */
+function iniciar(nome){
+
+    localStorage.setItem("nomeUsuario", nome); // salva nome
+
+    boom.play().catch(()=>{});
+
+    camera.classList.add("zoom");
+    document.body.classList.add("cinema");
+
+    document.body.style.animation = "shake 0.6s";
+
+    setTimeout(()=>{
+        falar("Acesso autorizado. Bem vindo, " + nome);
+    },400);
+
+    setTimeout(()=>fade.classList.add("active"),2000);
+    setTimeout(()=>window.location.href="jogo.html",3200);
+}
+
+/* VOZ */
+function falar(texto){
+    speechSynthesis.cancel();
+
+    const msg = new SpeechSynthesisUtterance(texto);
+    msg.lang="pt-BR";
+    msg.rate=0.85;
+    msg.pitch=0.5;
+
+    speechSynthesis.speak(msg);
+}
+
+</script>
+<style>
+.stars{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:-1; /* 🔥 JOGA AS ESTRELAS PRA TRÁS */
+    pointer-events:none;
+}
+
+.star{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:#0ff;
+    border-radius:50%;
+    opacity:0;
+    box-shadow:
+        0 0 6px #0ff,
+        0 0 12px #0ff,
+        0 0 20px rgba(0,255,255,0.8);
+    animation:fly linear infinite, blink 1.5s infinite;
+}
+
+@keyframes fly{
+    0%{
+        transform:translateY(100vh) scale(0.4);
+        opacity:0;
+    }
+    15%{opacity:1;}
+    100%{
+        transform:translateY(-10vh) scale(1.2);
+        opacity:0;
+    }
+}
+
+@keyframes blink{
+    0%,100%{opacity:0.2;}
+    50%{opacity:1;}
+}
+.inputBox::before{
+    pointer-events: none; /* 🔥 ISSO LIBERA O INPUT */
+}
+.overlay{
+    pointer-events:none;
+}
+
+.card{
+    position:relative;
+    z-index:10;
+
+}
+input:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+</style>
+
+<div class="stars" id="stars"></div>
+
+<script>
+const starsContainer = document.getElementById("stars");
+
+function criarEstrela(){
+    const star = document.createElement("div");
+    star.className = "star";
+
+    star.style.left = Math.random() * 100 + "vw";
+    star.style.animationDuration = (2 + Math.random() * 3) + "s";
+
+    starsContainer.appendChild(star);
+
+    setTimeout(()=>star.remove(),5000);
+}
+
+setInterval(criarEstrela, 100);
+window.onload = () => {
+    const input = document.getElementById("nomeInput");
+    input.focus();
+
+    // força foco mesmo se algo interferir
+    setTimeout(()=>input.focus(), 300);
+};
+</script>
+<style>
+body{
+    cursor:none;
+}
+
+/* CURSOR BASE */
+.cursorArrow{
+    position:fixed;
+    width:22px;
+    height:22px;
+    pointer-events:none;
+    z-index:99999;
+    transform:translate(-2px,-2px);
+}
+
+/* SETA */
+.cursorArrow::before{
+    content:"";
+    position:absolute;
+    border-left:14px solid #0ff;
+    border-top:8px solid transparent;
+    border-bottom:8px solid transparent;
+
+    filter:
+        drop-shadow(0 0 8px #0ff)
+        drop-shadow(0 0 20px rgba(0,255,255,1));
+
+    animation:pulse 1s infinite ease-in-out;
+}
+
+/* PULSO */
+@keyframes pulse{
+    0%,100%{
+        filter:
+            drop-shadow(0 0 6px #0ff)
+            drop-shadow(0 0 18px rgba(0,255,255,0.8));
+    }
+    50%{
+        filter:
+            drop-shadow(0 0 14px #0ff)
+            drop-shadow(0 0 35px rgba(0,255,255,1));
+    }
+}
+
+/* AURA */
+.cursorAura{
+    position:fixed;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:99998;
+
+    background:radial-gradient(circle, rgba(0,255,255,0.15), transparent 70%);
+}
+
+/* RASTRO */
+.trail{
+    position:fixed;
+    width:6px;
+    height:6px;
+    background:#0ff;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:99997;
+
+    box-shadow:
+        0 0 10px #0ff,
+        0 0 20px rgba(0,255,255,0.9);
+
+    animation:fadeOut 0.6s linear forwards;
+}
+
+@keyframes fadeOut{
+    to{
+        opacity:0;
+        transform:scale(0.2);
+    }
+}
+
+/* GLITCH */
+.glitch{
+    animation:glitch 0.15s;
+}
+
+@keyframes glitch{
+    0%{transform:translate(-2px,2px);}
+    25%{transform:translate(2px,-2px);}
+    50%{transform:translate(-2px,-1px);}
+    75%{transform:translate(1px,2px);}
+    100%{transform:translate(0);}
+}
+</style>
+
+<div class="cursorArrow" id="cursorArrow"></div>
+<div class="cursorAura" id="cursorAura"></div>
+
+<script>
+window.addEventListener("DOMContentLoaded", ()=>{
+
+    const cursor = document.getElementById("cursorArrow");
+    const aura = document.getElementById("cursorAura");
+
+    let mouseX=0, mouseY=0;
+    let posX=0, posY=0;
+
+    document.addEventListener("mousemove", (e)=>{
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        /* rastro inteligente */
+        if(Math.random() > 0.65){
+            const trail = document.createElement("div");
+            trail.className = "trail";
+            trail.style.left = mouseX + "px";
+            trail.style.top = mouseY + "px";
+            document.body.appendChild(trail);
+
+            setTimeout(()=>trail.remove(),600);
+        }
+    });
+
+    /* movimento suave */
+    function animate(){
+        posX += (mouseX - posX) * 0.2;
+        posY += (mouseY - posY) * 0.2;
+
+        cursor.style.left = posX + "px";
+        cursor.style.top = posY + "px";
+
+        aura.style.left = posX - 20 + "px";
+        aura.style.top = posY - 20 + "px";
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* CLICK = ENERGIA */
+    document.addEventListener("click", ()=>{
+        cursor.style.transform = "translate(-2px,-2px) scale(1.6)";
+        aura.style.transform = "scale(1.4)";
+
+        setTimeout(()=>{
+            cursor.style.transform = "translate(-2px,-2px) scale(1)";
+            aura.style.transform = "scale(1)";
+        },120);
+    });
+
+    /* GLITCH ALEATÓRIO */
+    setInterval(()=>{
+        if(Math.random() > 0.8){
+            cursor.classList.add("glitch");
+            setTimeout(()=>cursor.classList.remove("glitch"),150);
+        }
+    },1200);
+
+});
+</script>
+<script>
+window.addEventListener("DOMContentLoaded", ()=>{
+
+    const input = document.getElementById("nomeInput");
+    if(!input) return;
+
+    document.addEventListener("click", (e)=>{
+        if(e.target !== input){
+            input.focus();
+        }
+    });
+
+    input.focus();
+});
+</script>
+<script>
+document.querySelectorAll("button, input, a").forEach(el=>{
+    el.addEventListener("mouseenter", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1.4)";
+    });
+
+    el.addEventListener("mouseleave", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1)";
+    });
+});
+</script>
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+/* 🔥 TOCA UMA VEZ SÓ (SEM SPAM, SEM BUG) */
+function startMusicOnce(){
+
+    music.volume = 0.3;
+
+    music.play().catch(()=>{});
+
+    // remove todos os eventos depois de tocar
+    document.removeEventListener("click", startMusicOnce);
+    document.removeEventListener("keydown", startMusicOnce);
+}
+
+/* só esses dois eventos (mais estável) */
+document.addEventListener("click", startMusicOnce);
+document.addEventListener("keydown", startMusicOnce);
+</script>
+<audio id="transitionSound" preload="auto">
+    <source src="assets/transition.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let audioUnlocked = false;
+
+/* 🔓 desbloqueia áudio UMA vez */
+function unlockAudio(){
+    if(audioUnlocked) return;
+
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.volume = 0; // mudo só pra destravar
+    snd.play().then(()=>{
+        snd.pause();
+        snd.currentTime = 0;
+        snd.volume = 0.5; // volta volume normal
+        audioUnlocked = true;
+        console.log("🔓 áudio liberado");
+    }).catch(()=>{});
+}
+
+/* primeiro input do usuário */
+document.addEventListener("click", unlockAudio, { once:true });
+document.addEventListener("keydown", unlockAudio, { once:true });
+
+/* 🔊 tocar som de transição (já desbloqueado) */
+function playTransitionSound(){
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.currentTime = 0;
+    snd.play().catch(()=>{});
+}
+</script>
+<script>
+/* 🔥 envia sinal pro main liberar música */
+window.parent.postMessage("startMusic", "*");
+</script>
+</body>
+</html>

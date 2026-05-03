@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Escape</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+}
+
+/* 🔥 CAPA CENTRALIZADA E MAIS CLARA */
+.capa{
+    position:fixed;
+    top:50%;
+    left:50%;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transform:translate(-50%, -50%) scale(1.05);
+    z-index:-2;
+
+    filter:brightness(1.1) contrast(1.15) saturate(1.3);
+    animation:zoomCapa 12s ease-in-out infinite alternate;
+}
+
+/* 🎬 ZOOM SUAVE */
+@keyframes zoomCapa{
+    from{ transform:translate(-50%, -50%) scale(1.05); }
+    to{ transform:translate(-50%, -50%) scale(1.1); }
+}
+
+/* 🔥 OVERLAY BONITO */
+.overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.6),
+        rgba(0,0,0,0.3),
+        rgba(0,0,0,0.8)
+    );
+    z-index:-1;
+}
+
+/* 🔥 CENTRALIZA TUDO */
+.container{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:40px;
+
+    margin-top:120px; /* 👈 ISSO EMPURRA PRA BAIXO */
+}
+
+/* 🔥 TÍTULO INSANO */
+.titulo{
+    font-size:70px;
+    color:#00f7ff;
+    letter-spacing:8px;
+    text-align:center;
+
+    text-shadow:
+        0 0 20px #00f7ff,
+        0 0 60px #00f7ff,
+        0 0 120px rgba(0,247,255,0.8);
+
+    animation:glowTitulo 2s infinite alternate;
+}
+
+@keyframes glowTitulo{
+    from{
+        text-shadow:
+            0 0 20px #00f7ff,
+            0 0 40px #00f7ff;
+    }
+    to{
+        text-shadow:
+            0 0 40px #00f7ff,
+            0 0 120px #00f7ff;
+    }
+}
+
+/* 🔥 BOTÃO FUTURISTA */
+#jogarBtn{
+    position:relative;
+    padding:20px 70px;
+    font-size:28px;
+    color:#00f7ff;
+    background:transparent;
+    border:2px solid #00f7ff;
+    cursor:pointer;
+    letter-spacing:3px;
+    transition:0.3s;
+    overflow:hidden;
+}
+
+#jogarBtn:hover{
+    background:#00f7ff;
+    color:black;
+    box-shadow:0 0 20px #00f7ff, 0 0 60px #00f7ff;
+}
+
+/* ✨ RAIO PASSANDO */
+#jogarBtn::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:linear-gradient(120deg, transparent, #00f7ff, transparent);
+    transition:0.5s;
+}
+
+#jogarBtn:hover::before{
+    left:100%;
+}
+
+/* 💥 FADE */
+.fadeOut{
+    animation:fade 0.8s forwards;
+}
+
+@keyframes fade{
+    to{
+        opacity:0;
+        transform:scale(1.2);
+    }
+}
+/* 🔥 TELA PRETA SUAVE */
+.blackScreen{
+    position:fixed;
+    inset:0;
+    background:black;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.8s ease;
+    z-index:9999;
+}
+
+</style>
+<style>
+body{
+    cursor:none;
+}
+
+/* SETA */
+.cursorArrow{
+    position:fixed;
+    width:22px;
+    height:22px;
+    pointer-events:none;
+    z-index:99999;
+}
+
+.cursorArrow::before{
+    content:"";
+    position:absolute;
+    border-left:14px solid #0ff;
+    border-top:8px solid transparent;
+    border-bottom:8px solid transparent;
+
+    animation:pulse 1.2s infinite ease-in-out;
+
+    filter:
+        drop-shadow(0 0 6px #0ff)
+        drop-shadow(0 0 15px rgba(0,255,255,0.9));
+}
+
+/* PULSO */
+@keyframes pulse{
+    0%,100%{
+        filter:
+            drop-shadow(0 0 6px #0ff)
+            drop-shadow(0 0 15px rgba(0,255,255,0.8));
+    }
+    50%{
+        filter:
+            drop-shadow(0 0 12px #0ff)
+            drop-shadow(0 0 30px rgba(0,255,255,1));
+    }
+}
+
+/* RASTRO */
+.trail{
+    position:fixed;
+    width:5px;
+    height:5px;
+    background:#0ff;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:99998;
+
+    box-shadow:0 0 10px #0ff;
+
+    animation:fadeOut 0.5s linear forwards;
+}
+
+@keyframes fadeOut{
+    to{
+        opacity:0;
+        transform:scale(0.3);
+    }
+}
+</style>
+<style>
+button,
+input,
+a,
+* {
+    cursor: none !important;
+}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const botao = document.getElementById("jogarBtn");
+    const black = document.getElementById("blackScreen");
+
+    botao.addEventListener("click", () => {
+
+        console.log("CLICOU"); // 🔥 debug
+
+        if(black){
+            black.classList.add("active");
+        }
+
+        setTimeout(() => {
+            window.location.href = "nome.html";
+        }, 800);
+    });
+
+});
+
+</script>
+</head>
+
+<body>
+
+<img src="assets/capa.v2.png" class="capa">
+
+<div class="overlay"></div>
+
+<div class="container">
+  
+    <button id="jogarBtn"> INICIAR JOGO</button>
+</div>
+
+
+<div id="blackScreen" class="blackScreen"></div>
+
+<div class="cursorArrow" id="cursorArrow"></div>
+<script>
+document.addEventListener("mousemove", function(e){
+
+    const cursor = document.getElementById("cursorArrow");
+    if(!cursor) return;
+
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+
+    /* RASTRO LEVE (não trava) */
+    if(Math.random() > 0.7){
+        const trail = document.createElement("div");
+        trail.className = "trail";
+        trail.style.left = e.clientX + "px";
+        trail.style.top = e.clientY + "px";
+
+        document.body.appendChild(trail);
+
+        setTimeout(()=>{
+            trail.remove();
+        },500);
+    }
+
+});
+</script>
+<script>
+document.querySelectorAll("button, input, a").forEach(el=>{
+    el.addEventListener("mouseenter", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1.4)";
+    });
+
+    el.addEventListener("mouseleave", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1)";
+    });
+});
+</script>
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+/* 🔥 TOCA UMA VEZ SÓ (SEM SPAM, SEM BUG) */
+function startMusicOnce(){
+
+    music.volume = 0.3;
+
+    music.play().catch(()=>{});
+
+    // remove todos os eventos depois de tocar
+    document.removeEventListener("click", startMusicOnce);
+    document.removeEventListener("keydown", startMusicOnce);
+}
+
+/* só esses dois eventos (mais estável) */
+document.addEventListener("click", startMusicOnce);
+document.addEventListener("keydown", startMusicOnce);
+</script>
+<audio id="transitionSound" preload="auto">
+    <source src="assets/transition.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let audioUnlocked = false;
+
+/* 🔓 desbloqueia áudio UMA vez */
+function unlockAudio(){
+    if(audioUnlocked) return;
+
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.volume = 0; // mudo só pra destravar
+    snd.play().then(()=>{
+        snd.pause();
+        snd.currentTime = 0;
+        snd.volume = 0.5; // volta volume normal
+        audioUnlocked = true;
+        console.log("🔓 áudio liberado");
+    }).catch(()=>{});
+}
+
+/* primeiro input do usuário */
+document.addEventListener("click", unlockAudio, { once:true });
+document.addEventListener("keydown", unlockAudio, { once:true });
+
+/* 🔊 tocar som de transição (já desbloqueado) */
+function playTransitionSound(){
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.currentTime = 0;
+    snd.play().catch(()=>{});
+}
+</script>
+
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+/* 🔫 SOM NORMAL */
+function playClick(){
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.12);
+
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.12);
+}
+
+/* 🎯 SOM DE UI */
+function playUI(){
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(900, audioCtx.currentTime + 0.1);
+
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+}
+
+/* 🔓 desbloqueia áudio */
+document.addEventListener("click", ()=>{
+    if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+    }
+}, { once:true });
+
+/* 🔥 ÚNICO SISTEMA DE SOM */
+document.addEventListener("click", (e)=>{
+
+    const isUI = e.target.closest("button, a, .clickable, .btn, [onclick]");
+
+    if(isUI){
+        playUI();
+    } else {
+        playClick();
+    }
+
+});
+</script>
+</body>
+</html>

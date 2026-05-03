@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Escape - Briefing</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    height:100vh;
+    background:radial-gradient(circle at 50% 40%, #0a0f1f 0%, #000 70%);
+    overflow:hidden;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* FUNDO PARTÍCULAS SUAVE */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+ 
+/* CONTAINER */
+.container{
+    width:900px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:60px;
+    backdrop-filter:blur(15px);
+    background:rgba(0,0,0,0.4);
+    border:1px solid rgba(0,255,255,0.2);
+    border-radius:20px;
+    box-shadow:0 0 60px rgba(0,255,255,0.15);
+    animation:fade 1.5s ease forwards;
+    opacity:0;
+}
+
+@keyframes fade{
+    to{opacity:1;}
+}
+
+/* TEXTO */
+.info{
+    width:45%;
+}
+
+.titulo{
+    font-size:40px;
+    margin-bottom:20px;
+    color:#00eaff;
+    text-shadow:0 0 20px #00eaff;
+}
+
+.texto{
+    font-size:18px;
+    line-height:1.6;
+    min-height:100px;
+    letter-spacing:1px;
+}
+
+/* PERSONAGEM */
+.personagem{
+    width:450px; /* maior */
+    filter:drop-shadow(0 0 60px rgba(255, 255, 255, 0.9));
+    animation:entradaPersonagem 1.5s ease forwards;
+    opacity:0;
+    transition:0.4s;
+}
+
+.personagem:hover{
+    transform:scale(1.05);
+}
+
+
+@keyframes entradaPersonagem{
+    from{transform:translateX(100px); opacity:0;}
+    to{transform:translateX(0); opacity:1;}
+}
+
+/* BOTÃO */
+.botao{
+    margin-top:30px;
+    padding:14px 50px;
+    border:none;
+    border-radius:40px;
+    font-size:16px;
+    letter-spacing:2px;
+    background:linear-gradient(90deg,#00eaff,#0077ff);
+    color:white;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 0 20px rgba(0,255,255,0.5);
+}
+
+.botao:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 40px rgba(0,255,255,0.9);
+}
+</style>
+<style>
+body{
+    cursor:none;
+}
+
+/* SETA */
+.cursorArrow{
+    position:fixed;
+    width:22px;
+    height:22px;
+    pointer-events:none;
+    z-index:99999;
+}
+
+.cursorArrow::before{
+    content:"";
+    position:absolute;
+    border-left:14px solid #0ff;
+    border-top:8px solid transparent;
+    border-bottom:8px solid transparent;
+
+    animation:pulse 1.2s infinite ease-in-out;
+
+    filter:
+        drop-shadow(0 0 6px #0ff)
+        drop-shadow(0 0 15px rgba(0,255,255,0.9));
+}
+
+/* PULSO */
+@keyframes pulse{
+    0%,100%{
+        filter:
+            drop-shadow(0 0 6px #0ff)
+            drop-shadow(0 0 15px rgba(0,255,255,0.8));
+    }
+    50%{
+        filter:
+            drop-shadow(0 0 12px #0ff)
+            drop-shadow(0 0 30px rgba(0,255,255,1));
+    }
+}
+
+/* RASTRO */
+.trail{
+    position:fixed;
+    width:5px;
+    height:5px;
+    background:#0ff;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:99998;
+
+    box-shadow:0 0 10px #0ff;
+
+    animation:fadeOut 0.5s linear forwards;
+}
+
+@keyframes fadeOut{
+    to{
+        opacity:0;
+        transform:scale(0.3);
+    }
+}
+</style>
+<style>
+button,
+input,
+a,
+* {
+    cursor: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+    <div class="info">
+        <div class="titulo">BRIEFING</div>
+        <div class="texto" id="texto"></div>
+        <button class="botao" onclick="iniciar()">INICIAR MISSÃO</button>
+    </div>
+
+    <img id="imgPersonagem" class="personagem">
+</div>
+
+<script>
+
+// PEGAR DADOS
+let nome = localStorage.getItem("nomeUsuario");
+let personagem = localStorage.getItem("personagem");
+
+if(!nome || !personagem){
+    window.location.href="nome.html";
+}
+let imagens = {
+    "MATHEUS": "assets/PARADOMS1.png",
+    "ISABELY": "assets/WhatsApp Image 2026-02-15 at 13.15.11.png",
+    "LULY": "assets/LULY.png",
+    "LUKY": "assets/LUKY.png"
+};
+
+let img = document.getElementById("imgPersonagem");
+
+img.src = imagens[personagem];
+
+// TEXTO DIGITANDO
+let mensagem = 
+"Agente " + nome + ",\n\n" +
+"Você foi selecionado para a próxima operação.\n" +
+"Unidade ativa: " + personagem + ".\n\n" +
+"Sistemas verificados.\nMissão pronta para iniciar.";
+
+let i = 0;
+let speed = 30;
+
+function digitar(){
+    if(i < mensagem.length){
+        document.getElementById("texto").innerHTML += 
+            mensagem.charAt(i) === "\n" ? "<br>" : mensagem.charAt(i);
+        i++;
+        setTimeout(digitar, speed);
+    }
+}
+
+digitar();
+
+// PARTÍCULAS SUAVES
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i=0;i<120;i++){
+    particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        r:Math.random()*2,
+        s:Math.random()*0.3
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle="rgba(0,255,255,0.7)";
+        ctx.fill();
+        p.y += p.s;
+        if(p.y > canvas.height){
+            p.y = 0;
+            p.x = Math.random()*canvas.width;
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// TRANSIÇÃO
+function iniciar(){
+    document.body.style.transition="1s";
+    document.body.style.opacity="0";
+    setTimeout(()=>{
+        window.location.href="tutorial.html";
+
+    },1000);
+}
+
+</script>
+<script>
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+</script>
+<div class="cursorArrow" id="cursorArrow"></div>
+<script>
+document.addEventListener("mousemove", function(e){
+
+    const cursor = document.getElementById("cursorArrow");
+    if(!cursor) return;
+
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+
+    /* RASTRO LEVE (não trava) */
+    if(Math.random() > 0.7){
+        const trail = document.createElement("div");
+        trail.className = "trail";
+        trail.style.left = e.clientX + "px";
+        trail.style.top = e.clientY + "px";
+
+        document.body.appendChild(trail);
+
+        setTimeout(()=>{
+            trail.remove();
+        },500);
+    }
+
+});
+</script>
+<script>
+document.querySelectorAll("button, input, a").forEach(el=>{
+    el.addEventListener("mouseenter", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1.4)";
+    });
+
+    el.addEventListener("mouseleave", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1)";
+    });
+});
+</script>
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+/* 🔥 TOCA UMA VEZ SÓ (SEM SPAM, SEM BUG) */
+function startMusicOnce(){
+
+    music.volume = 0.3;
+
+    music.play().catch(()=>{});
+
+    // remove todos os eventos depois de tocar
+    document.removeEventListener("click", startMusicOnce);
+    document.removeEventListener("keydown", startMusicOnce);
+}
+
+/* só esses dois eventos (mais estável) */
+document.addEventListener("click", startMusicOnce);
+document.addEventListener("keydown", startMusicOnce);
+</script>
+</script>
+<audio id="transitionSound" preload="auto">
+    <source src="assets/transition.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let audioUnlocked = false;
+
+/* 🔓 desbloqueia áudio UMA vez */
+function unlockAudio(){
+    if(audioUnlocked) return;
+
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.volume = 0; // mudo só pra destravar
+    snd.play().then(()=>{
+        snd.pause();
+        snd.currentTime = 0;
+        snd.volume = 0.5; // volta volume normal
+        audioUnlocked = true;
+        console.log("🔓 áudio liberado");
+    }).catch(()=>{});
+}
+
+/* primeiro input do usuário */
+document.addEventListener("click", unlockAudio, { once:true });
+document.addEventListener("keydown", unlockAudio, { once:true });
+
+/* 🔊 tocar som de transição (já desbloqueado) */
+function playTransitionSound(){
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.currentTime = 0;
+    snd.play().catch(()=>{});
+}
+</script>
+<script>
+/* 🔥 envia sinal pro main liberar música */
+window.parent.postMessage("startMusic", "*");
+</script>
+</body>
+</html>

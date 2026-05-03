@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Scape INSANO</title>
+
+<style>
+
+/* RESET */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+body{overflow:hidden;background:black;}
+
+/* =========================
+BACKGROUND CINEMATOGRÁFICO
+========================= */
+
+
+/* BLOOM FAKE */
+.bg{
+    .bg{
+animation:bgMove 20s ease-in-out infinite;
+}
+
+@keyframes bgMove{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.05);}
+}
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+
+background:url("assets/space.png") center/cover no-repeat;
+
+z-index:-1; /* fica atrás de tudo */
+}
+/* GRAIN */
+.noise{
+position:fixed;
+width:100%;
+height:100%;
+background:url("https://grainy-gradients.vercel.app/noise.svg");
+opacity:0.05;
+pointer-events:none;
+}
+
+/* SCANLINES */
+.scan{
+position:fixed;
+width:100%;
+height:100%;
+background:repeating-linear-gradient(
+to bottom,
+rgba(255,255,255,0.03),
+rgba(255,255,255,0.03) 1px,
+transparent 1px,
+transparent 3px
+);
+pointer-events:none;
+}
+
+/* =========================
+HUD
+========================= */
+.hud{
+position:absolute;
+top:20px;
+left:20px;
+display:flex;
+gap:20px;
+}
+
+.currency{
+padding:12px 25px;
+border-radius:15px;
+background:rgba(0,0,0,0.4);
+backdrop-filter:blur(10px);
+box-shadow:0 0 20px cyan;
+color:#0ff;
+font-weight:bold;
+}
+
+/* =========================
+TITLE
+========================= */
+.title{
+    .title{
+animation:glowTitle 2.5s ease-in-out infinite;
+}
+
+@keyframes glowTitle{
+0%,100%{
+text-shadow:
+0 0 10px cyan,
+0 0 30px cyan;
+}
+50%{
+text-shadow:
+0 0 30px cyan,
+0 0 80px cyan,
+0 0 120px cyan;
+}
+}
+position:absolute;
+top:30px;
+width:100%;
+text-align:center;
+font-size:55px;
+color:#00ffff;
+text-shadow:
+0 0 20px cyan,
+0 0 60px cyan,
+0 0 120px cyan;
+animation:pulse 3s infinite;
+}
+
+@keyframes pulse{
+0%,100%{opacity:1;}
+50%{opacity:0.6;}
+}
+
+/* =========================
+MENU
+========================= */
+.menu{
+    
+position:absolute;
+left:50px;
+top:250px;
+}
+
+.item{
+margin:20px 0;
+color:#00ffff;
+font-size:20px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.item:hover{
+transform:translateX(15px);
+text-shadow:0 0 15px cyan;
+}
+
+/* =========================
+PERSONAGEM
+========================= */
+.wrapper{
+position:absolute;
+bottom: 90px; /* SOBE ELA PRA FICAR EM CIMA DO CHÃO */
+left:50%;
+transform:translateX(-50%);
+pointer-events:none;
+z-index:5;
+}
+.character{
+width: 900px; /* MAIS IMPACTANTE */
+filter:drop-shadow(0 0 80px cyan);
+transition:0.2s;
+transform-origin:bottom center;
+}
+
+@keyframes float{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-25px);}
+}
+
+/* GLOW */
+.char-glow{
+position:absolute;
+width:320px;
+height:320px;
+border-radius:50%;
+background:radial-gradient(circle,#00ffff,transparent);
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+filter:blur(70px);
+opacity:0.6;
+animation:glow 3s infinite;
+}
+
+@keyframes glow{
+0%,100%{opacity:0.3;}
+50%{opacity:1;}
+}
+
+/* =========================
+BOTÃO
+========================= */
+.play{
+position:fixed;
+bottom:80px;
+right:80px;
+
+padding:20px 80px;
+font-size:28px;
+letter-spacing:2px;
+font-weight:bold;
+color:#eaffff;
+
+cursor:pointer;
+
+background:linear-gradient(90deg,#00eaff,#0077ff);
+
+clip-path:polygon(
+12% 0%, 88% 0%,
+100% 50%,
+88% 100%, 12% 100%,
+0% 50%
+);
+
+z-index:9999;
+overflow:hidden;
+
+/* glow base */
+box-shadow:
+0 0 20px rgba(0,255,255,0.6),
+0 0 60px rgba(0,255,255,0.4),
+inset 0 0 20px rgba(0,255,255,0.2);
+
+transition:0.25s;
+}
+
+/* BORDA TECNOLÓGICA */
+.play::before{
+content:"";
+position:absolute;
+inset:-6px;
+
+clip-path:inherit;
+
+background:
+linear-gradient(90deg,#00ffff,transparent,#00ffff);
+
+opacity:0.5;
+filter:blur(4px);
+z-index:-1;
+}
+
+/* ENERGIA PASSANDO (ESSA É A DIFERENÇA REAL) */
+.play::after{
+content:"";
+position:absolute;
+top:0;
+left:-120%;
+width:60%;
+height:100%;
+
+background:linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,0.8),
+transparent
+);
+
+transform:skewX(-25deg);
+
+animation:energy 2s infinite;
+}
+
+/* animação */
+@keyframes energy{
+to{
+left:140%;
+}
+}
+
+/* HOVER INSANO */
+.play:hover{
+transform:scale(1.1);
+
+box-shadow:
+0 0 40px #00ffff,
+0 0 120px #00ffff,
+inset 0 0 40px rgba(0,255,255,0.4);
+}
+
+/* CLICK */
+.play:active{
+transform:scale(0.95);
+}
+
+
+.floor-img{
+position:absolute;
+bottom: -500px;
+left:0;
+width:100%;
+
+/* mantém proporção */
+height:auto;
+
+/* deixa mais cyberpunk */
+filter:drop-shadow(0 0 20px cyan) brightness(1.1);
+
+z-index:2;
+pointer-events:none;
+}
+/* LINHA NEON */
+.floor::before{
+    .floor-img::after{
+content:"";
+position:absolute;
+top:0;
+left:-100%;
+width:100%;
+height:3px;
+
+background:linear-gradient(90deg, transparent, cyan, transparent);
+
+animation:lineMove 3s linear infinite;
+}
+
+@keyframes lineMove{
+to{left:100%;}
+}
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:2px;
+background:cyan;
+box-shadow:0 0 20px cyan, 0 0 40px cyan;
+}
+
+/* GLOW CENTRAL */
+.floor-glow{
+position:absolute;
+bottom:0;
+left:50%;
+transform:translateX(-50%);
+width:600px;
+height:200px;
+
+background:radial-gradient(circle, rgba(0,255,255,0.5), transparent 70%);
+filter:blur(60px);
+opacity:0.7;
+
+z-index:1;
+}
+.shadow{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:300px;
+height:60px;
+
+background:radial-gradient(ellipse, rgba(0,0,0,0.7), transparent);
+filter:blur(25px);
+opacity:0.8;
+
+z-index:3;
+}
+#modoSelecionado{
+position:fixed;
+bottom:160px;
+right:90px;
+
+font-size:20px;
+font-weight:bold;
+
+color:#00ffff;
+
+opacity:0;
+transition:0.3s;
+
+text-shadow:
+0 0 10px #00ffff,
+0 0 30px #00ffff;
+}
+</style>
+</head>
+
+<body>
+    <div class="selector"></div>
+
+<div class="bg" id="bg"></div>
+<div class="noise"></div>
+<div class="scan"></div>
+
+
+
+
+
+
+<div class="hud">
+<div class="currency" id="moedasHUD"></div>
+<div class="currency">💎 45</div>
+</div>
+
+<div class="menu">
+<div class="selector"></div>
+<div class="item active">👤 PERSONAGENS</div>
+<div class="item">🛒 LOJA</div>
+<div class="item">🎒 INVENTÁRIO</div>
+<div class="item">⚔️ MISSÕES</div>
+<div class="item">🏆 RANKING</div>
+<div class="item">⚙️ CONFIGURAÇÕES</div>
+<div class="item danger">✖ SAIR</div>
+
+</div>
+
+<div class="wrapper">
+<div class="char-glow"></div>
+<img src="assets/LULY.png" class="character" id="char">
+</div>
+<div class="shadow"></div>
+<div class="play">JOGAR</div>
+<div id="modoSelecionado" style="
+
+position:fixed;
+bottom:150px;
+right:90px;
+
+font-size:18px;
+color:#00ffff;
+opacity:0;
+
+transition:0.3s;
+
+text-shadow:0 0 10px cyan;
+">
+<div id="modoSelecionado">Modo: -</div>
+Modo: -
+</div>
+
+<script>
+
+// =====================
+// INPUT
+// =====================
+let mouse={x:0,y:0};
+let cur={x:0,y:0};
+
+
+window.addEventListener("mousemove",e=>{
+mouse.x=e.clientX;
+mouse.y=e.clientY;
+});
+
+// =====================
+// LERP
+// =====================
+function lerp(a,b,t){return a+(b-a)*t}
+
+// =====================
+// PARTICLES INSANO
+// =====================
+
+const canvas = document.createElement("canvas");
+document.body.appendChild(canvas);
+
+const ctx = canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+for(let i=0;i<200;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+vx:(Math.random()-0.5)*1.5,
+vy:(Math.random()-0.5)*1.5,
+size:Math.random()*2
+});
+}
+
+// =====================
+// LOOP
+// =====================
+function loop(){
+
+// CURSOR SUAVE
+cur.x=lerp(cur.x,mouse.x,0.15);
+cur.y=lerp(cur.y,mouse.y,0.15);
+
+
+// PARALLAX FUNDO
+let dx=(mouse.x-window.innerWidth/2)*0.008;
+let dy=(mouse.y-window.innerHeight/2)*0.008;
+bg.style.transform = "translate(0,0) scale(1)";
+
+// PERSONAGEM REAGINDO
+char.style.transform=`translate(${dx*1}px, ${dy*0.5}px)`;
+
+// PARTICLES
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.x+=p.vx;
+p.y+=p.vy;
+
+if(p.x<0||p.x>canvas.width)p.vx*=-1;
+if(p.y<0||p.y>canvas.height)p.vy*=-1;
+
+ctx.fillStyle="cyan";
+ctx.fillRect(p.x,p.y,p.size,p.size);
+});
+
+requestAnimationFrame(loop);
+}
+
+loop();
+
+// atualiza visual
+function updateMenu(){
+items.forEach((el,i)=>{
+el.classList.remove("active");
+if(i === current) el.classList.add("active");
+});
+}
+
+
+// teclado
+document.addEventListener("keydown", (e)=>{
+
+if(e.key === "ArrowDown"){
+current = (current + 1) % items.length;
+updateMenu();
+}
+
+if(e.key === "ArrowUp"){
+current = (current - 1 + items.length) % items.length;
+updateMenu();
+}
+
+if(e.key === "Enter"){
+console.log("selecionado:", items[current].innerText);
+}
+
+});
+// =====================
+// MENU AAA
+// =====================
+
+const items = document.querySelectorAll(".menu .item");
+const selector = document.querySelector(".selector");
+
+let current = 0;
+
+// som (coloca um mp3 depois se quiser)
+const audio = new Audio();
+audio.src = "";
+audio.volume = 0.3;
+
+// mover selector
+function moveSelector(){
+const el = items[current];
+selector.style.top = el.offsetTop + "px";
+selector.style.height = el.offsetHeight + "px";
+}
+
+// atualizar ativo
+function updateMenu(){
+items.forEach((el,i)=>{
+el.classList.remove("active");
+if(i === current) el.classList.add("active");
+});
+
+moveSelector();
+}
+
+// clique
+items.forEach((el,i)=>{
+el.addEventListener("click", ()=>{
+current = i;
+updateMenu();
+executar(i);
+});
+});
+
+// teclado
+document.addEventListener("keydown",(e)=>{
+
+if(e.key === "ArrowDown"){
+current = (current + 1) % items.length;
+updateMenu();
+audio.currentTime = 0;
+audio.play();
+}
+
+if(e.key === "ArrowUp"){
+current = (current - 1 + items.length) % items.length;
+updateMenu();
+audio.currentTime = 0;
+audio.play();
+}
+
+if(e.key === "Enter"){
+executar(current);
+}
+
+});
+
+function executar(i){
+
+switch(i){
+
+case 0:
+abrirTela("PERSONAGEM");
+break;
+
+case 1:
+window.location.href = "loja.html"; // 👈 ISSO AQUI
+break;console.log("clicou loja");
+
+case 2:
+abrirTela("INVENTÁRIO");
+break;
+
+case 3:
+abrirTela("MISSÕES");
+break;
+
+case 4:
+abrirTela("RANKING");
+break;
+
+case 5:
+abrirTela("CONFIGURAÇÕES");
+break;
+
+case 6:
+alert("Saindo...");
+break;
+
+}
+
+}
+// inicia
+moveSelector();
+</script>
+<img src="assets/floor.png" class="floor-img">
+<div class="floor-glow"></div>
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+<script>
+const music = document.getElementById("bgMusic");
+
+function startMusic(){
+
+    music.volume = 0.3;
+    music.play().catch(()=>{});
+}
+
+/* toca no primeiro clique ou tecla */
+document.addEventListener("click", startMusic, { once: true });
+document.addEventListener("keydown", startMusic, { once: true });
+</script>
+</body>
+<style>
+button,
+.menu .item,
+div {
+outline: none !important;
+-webkit-tap-highlight-color: transparent;
+}
+
+button:focus,
+.menu .item:focus {
+outline: none !important;
+}
+/* MENU FINAL BONITO */
+.menu{
+position:absolute;
+left:80px;
+top:50%;
+transform:translateY(-50%);
+display:flex;
+flex-direction:column;
+gap:22px;
+}
+
+/* BOTÃO */
+.menu .item{
+position:relative;
+font-size:18px;
+color:rgba(255,255,255,0.5);
+cursor:pointer;
+transition:0.3s;
+padding-left:30px;
+letter-spacing:1px;
+}
+
+/* LINHA LATERAL */
+.menu .item::before{
+content:"";
+position:absolute;
+left:0;
+top:50%;
+transform:translateY(-50%);
+width:3px;
+height:0%;
+background:#00ffff;
+transition:0.3s;
+box-shadow:0 0 12px #00ffff;
+}
+
+/* HOVER */
+.menu .item:hover{
+color:#ffffff;
+transform:translateX(12px);
+text-shadow:0 0 8px #00ffff;
+}
+
+.menu .item:hover::before{
+height:100%;
+}
+
+/* ITEM ATIVO */
+.menu .item:first-child{
+color:#ffffff;
+font-size:22px;
+}
+
+.menu .item:first-child::before{
+height:100%;
+}
+
+/* REMOVE ESTILO ANTIGO */
+.menu .item{
+background:none !important;
+border:none !important;
+box-shadow:none !important;
+}
+
+/* BOTÃO JOGAR MELHOR */
+.play{
+.play{
+z-index:9999;
+position:fixed;
+}
+background:linear-gradient(90deg,#00ffff,#0077ff);
+box-shadow:0 0 40px rgba(0,255,255,0.4);
+}
+
+.play:hover{
+transform:scale(1.15);
+box-shadow:0 0 80px rgba(0,255,255,0.8);
+}
+/* SELECTOR DESLIZANTE */
+.selector{
+position:absolute;
+left:-10px;
+width:5px;
+height:40px;
+
+background:#00ffff;
+box-shadow:0 0 15px #00ffff;
+
+transition:0.25s;
+border-radius:4px;
+}
+.character{
+animation:idle 3s ease-in-out infinite;
+}
+
+@keyframes idle{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-10px);}
+}
+
+</style>
+<style>
+
+/* =========================
+MOEDAS AAA (IGUAL IMAGEM)
+========================= */
+
+.hud{
+gap:20px !important;
+}
+
+.currency{
+position:relative;
+display:flex;
+align-items:center;
+gap:12px;
+
+padding:12px 22px;
+border-radius:16px;
+
+font-weight:bold;
+font-size:16px;
+
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(10px);
+
+overflow:hidden;
+}
+
+/* BORDA ANIMADA */
+.currency::before{
+content:"";
+position:absolute;
+inset:-2px;
+border-radius:16px;
+
+background:linear-gradient(90deg, transparent, cyan, transparent);
+animation:borderMove 3s linear infinite;
+z-index:-1;
+filter:blur(3px);
+}
+
+@keyframes borderMove{
+to{transform:translateX(100%);}
+}
+
+/* MOEDA (AMARELO) */
+.currency:nth-child(1){
+color:#ffd700;
+box-shadow:0 0 15px rgba(255,215,0,0.5);
+}
+
+/* DIAMANTE (AZUL) */
+.currency:nth-child(2){
+color:#00eaff;
+box-shadow:0 0 15px rgba(0,234,255,0.5);
+}
+
+/* BRILHO PASSANDO */
+.currency::after{
+content:"";
+position:absolute;
+top:0;
+left:-100%;
+width:50%;
+height:100%;
+
+background:linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,0.7),
+transparent
+);
+
+animation:shine 2.5s infinite;
+}
+
+@keyframes shine{
+to{left:150%;}
+}
+
+</style>
+<style>
+
+/* =========================
+BARRA DE NÍVEL (POSIÇÃO IGUAL IMAGEM)
+========================= */
+
+.level-ui{
+position:fixed;
+top:10px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+align-items:center;
+gap:12px;
+z-index:99999;
+}
+
+/* BADGE */
+.level-badge{
+width:50px;
+height:50px;
+display:flex;
+align-items:center;
+justify-content:center;
+
+background:linear-gradient(145deg,#3a00ff,#00eaff);
+border-radius:14px;
+
+font-weight:bold;
+font-size:16px;
+color:white;
+
+box-shadow:
+0 0 20px rgba(0,255,255,0.7),
+inset 0 0 10px rgba(255,255,255,0.2);
+}
+
+/* BARRA */
+.level-bar{
+width:280px;
+height:16px;
+border-radius:20px;
+
+background:rgba(255,255,255,0.1);
+overflow:hidden;
+position:relative;
+}
+
+/* FILL */
+.level-fill{
+height:100%;
+width:0%;
+
+background:linear-gradient(90deg,#00ffff,#0077ff);
+box-shadow:0 0 20px cyan;
+
+transition:0.5s;
+}
+
+/* TEXTO */
+.level-text{
+position:absolute;
+width:100%;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:12px;
+text-align:center;
+color:white;
+}
+/* REMOVE QUALQUER BOLINHA / FOCO / HIGHLIGHT */
+* {
+outline: none !important;
+-webkit-tap-highlight-color: transparent !important;
+}
+
+/* remove foco ao clicar */
+*:focus {
+outline: none !important;
+}
+
+/* remove highlight de clique */
+html, body {
+user-select: none;
+}
+* {
+outline: none !important;
+-webkit-tap-highlight-color: rgba(0,0,0,0) !important;
+}
+
+button, div, img, span {
+outline: none !important;
+}
+</style>
+
+<script>
+
+/* =========================
+LEVEL SIMPLES FUNCIONANDO
+========================= */
+
+let level = 1;
+let xp = 0;
+let need = 100;
+
+/* cria UI */
+const levelUI = document.createElement("div");
+levelUI.className = "level-ui";
+
+levelUI.innerHTML = `
+<div class="level-badge" id="lvl">1</div>
+
+<div class="level-bar">
+<div class="level-fill" id="bar"></div>
+<div class="level-text" id="txt">0 / 100 XP</div>
+</div>
+`;
+
+document.body.appendChild(levelUI);
+
+/* atualiza */
+function update(){
+let percent = (xp / need) * 100;
+
+document.getElementById("bar").style.width = percent + "%";
+document.getElementById("txt").innerText = xp + " / " + need + " XP";
+document.getElementById("lvl").innerText = level;
+}
+
+/* ganhar XP */
+function gainXP(qtd){
+xp += qtd;
+
+if(xp >= need){
+xp = 0;
+level++;
+}
+
+update();
+}
+
+update();
+
+/* clicar jogar */
+const playBtn = document.querySelector(".play");
+
+if(playBtn){
+playBtn.addEventListener("click", ()=>{
+gainXP(25);
+});
+}
+
+</script>
+<style>
+
+/* =========================
+PLAYER CARD ULTRA (AAA)
+========================= */
+
+.player-card{
+position:fixed;
+top:20px;
+right:30px;
+
+display:flex;
+align-items:center;
+gap:16px;
+
+padding:16px 26px;
+border-radius:20px;
+
+background:linear-gradient(135deg, rgba(30,0,60,0.9), rgba(10,0,30,0.8));
+backdrop-filter:blur(14px);
+
+border:1px solid rgba(255,0,255,0.3);
+
+box-shadow:
+0 0 25px rgba(255,0,255,0.5),
+inset 0 0 20px rgba(255,255,255,0.05);
+
+z-index:99999;
+
+transition:0.3s;
+}
+
+/* HOVER (VIDA REAL) */
+.player-card:hover{
+transform:scale(1.05);
+box-shadow:
+0 0 40px rgba(255,0,255,0.8),
+inset 0 0 25px rgba(255,255,255,0.1);
+}
+
+/* AVATAR */
+.player-avatar{
+width:70px;
+height:70px;
+border-radius:16px;
+object-fit:cover;
+
+border:2px solid #00ffff;
+
+box-shadow:
+0 0 20px cyan,
+0 0 40px rgba(0,255,255,0.4);
+}
+
+/* INFO */
+.player-info{
+display:flex;
+flex-direction:column;
+gap:3px;
+}
+
+.player-name{
+font-size:18px;
+font-weight:bold;
+color:white;
+}
+
+.player-id{
+font-size:12px;
+opacity:0.6;
+}
+
+/* RANK */
+.player-rank{
+margin-left:15px;
+
+padding:10px 14px;
+border-radius:14px;
+
+background:linear-gradient(145deg,#ff3b3b,#7a0000);
+color:white;
+
+font-size:13px;
+font-weight:bold;
+
+box-shadow:
+0 0 20px rgba(255,0,0,0.7),
+inset 0 0 10px rgba(255,255,255,0.1);
+}
+
+/* BORDA BRILHO PASSANDO */
+.player-card::after{
+content:"";
+position:absolute;
+top:0;
+left:-120%;
+width:60%;
+height:100%;
+
+background:linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,0.4),
+transparent
+);
+
+animation:shineCard 3s infinite;
+}
+
+@keyframes shineCard{
+to{left:140%;}
+}
+
+</style>
+<script>
+
+window.addEventListener("load", ()=>{
+
+let personagem = localStorage.getItem("personagem") || "MATHEUS";
+
+/* cria card */
+const player = document.createElement("div");
+player.className = "player-card";
+
+player.innerHTML = `
+<img id="playerAvatar" class="player-avatar">
+
+<div class="player-info">
+<div class="player-name" id="playerName"></div>
+<div class="player-id" id="playerID"></div>
+</div>
+
+<div class="player-rank">BRONZE I</div>
+`;
+
+document.body.appendChild(player);
+/* =========================
+NOME + ID REAL (AQUI DENTRO!)
+========================= */
+
+let nome = localStorage.getItem("nomeUsuario");
+if(!nome) nome = "Jogador";
+
+let id = localStorage.getItem("playerID");
+
+if(!id){
+    id = "#CYB" + Math.floor(Math.random()*9999);
+    localStorage.setItem("playerID", id);
+}
+
+document.getElementById("playerName").innerText = nome;
+document.getElementById("playerID").innerText = "ID: " + id;
+
+/* pega avatar */
+const avatar = document.getElementById("playerAvatar");
+
+/* define imagem */
+switch(personagem){
+    case "LULY": avatar.src = "assets/LULY.png"; break;
+    case "LUKY": avatar.src = "assets/LUKY.png"; break;
+    case "MATHEUS": avatar.src = "assets/PARADOMS1.png"; break;
+    case "ISABELY": avatar.src = "assets/WhatsApp Image 2026-02-15 at 13.15.11.png"; break;
+    case "JULLY": avatar.src = "assets/JULLY.png"; break;
+}
+
+});
+</script>
+
+<style>
+
+/* GARANTE QUE NÃO FIQUE ESCONDIDO */
+.player-card{
+position:fixed;
+top:20px;
+right:20px;
+z-index:999999 !important;
+
+display:flex;
+align-items:center;
+gap:16px;
+
+padding:16px 26px;
+border-radius:20px;
+
+background:linear-gradient(135deg, rgba(30,0,60,0.95), rgba(10,0,30,0.9));
+
+border:1px solid rgba(255,0,255,0.4);
+
+box-shadow:
+0 0 30px rgba(255,0,255,0.7),
+inset 0 0 15px rgba(255,255,255,0.1);
+}
+
+/* AVATAR */
+.player-avatar{
+width:70px;
+height:70px;
+border-radius:16px;
+object-fit:cover;
+border:2px solid cyan;
+box-shadow:0 0 20px cyan;
+}
+
+/* TEXTO */
+.player-name{
+font-size:18px;
+font-weight:bold;
+color:white;
+}
+
+.player-id{
+font-size:12px;
+opacity:0.6;
+}
+
+/* RANK */
+.player-rank{
+padding:8px 12px;
+border-radius:12px;
+background:linear-gradient(145deg,#ff3b3b,#7a0000);
+font-weight:bold;
+color:white;
+box-shadow:0 0 20px red;
+}
+
+</style>
+<script>
+
+/* =========================
+MOSTRAR PERSONAGEM NO LOBBY
+========================= */
+
+window.addEventListener("load", ()=>{
+
+let personagem = localStorage.getItem("personagem");
+
+// fallback
+if(!personagem) personagem = "MATHEUS";
+
+const char = document.getElementById("char"); // sua imagem do lobby
+
+if(!char) return;
+
+/* TROCA IMAGEM BASEADO NA ESCOLHA */
+if(personagem === "LULY"){
+    char.src = "assets/LULY.png";
+}
+else if(personagem === "LUKY"){
+    char.src = "assets/LUKY.png";
+}
+else if(personagem === "MATHEUS"){
+    char.src = "assets/PARADOMS1.png";
+}
+else if(personagem === "ISABELY"){
+    char.src = "assets/WhatsApp Image 2026-02-15 at 13.15.11.png";
+}
+else if(personagem === "JULLY"){
+    char.src = "assets/JULLY.png";
+}
+
+});
+
+</script>
+<style>
+
+/* AVATAR DO PLAYER (TOPO) */
+.player-avatar-top{
+position:fixed;
+top:20px;
+right:120px;
+
+width:60px;
+height:60px;
+border-radius:12px;
+
+object-fit:cover;
+
+border:2px solid #00ffff;
+box-shadow:0 0 15px cyan;
+
+z-index:99999;
+}
+
+</style>
+
+<script>
+
+/* MOSTRAR PERSONAGEM NO TOPO */
+window.addEventListener("load", ()=>{
+
+let personagem = localStorage.getItem("personagem");
+if(!personagem) personagem = "MATHEUS";
+
+/* cria avatar */
+const avatar = document.createElement("img");
+avatar.className = "player-avatar-top";
+
+/* define imagem */
+if(personagem === "LULY"){
+    avatar.src = "assets/LULY.png";
+}
+else if(personagem === "LUKY"){
+    avatar.src = "assets/LUKY.png";
+}
+else if(personagem === "MATHEUS"){
+    avatar.src = "assets/PARADOMS1.png";
+}
+else if(personagem === "ISABELY"){
+    avatar.src = "assets/WhatsApp Image 2026-02-15 at 13.15.11.png";
+}
+else if(personagem === "JULLY"){
+    avatar.src = "assets/JULLY.png";
+}
+
+/* adiciona */
+document.body.appendChild(avatar);
+
+});
+function abrirTela(nome){
+
+console.log("ABRINDO:", nome);
+
+const tela = document.getElementById("tela");
+const titulo = document.getElementById("tituloTela");
+
+tela.style.display = "block";
+titulo.innerText = nome;
+
+if(nome === "LOJA"){
+renderLoja();
+}
+
+}
+
+
+const tela = document.getElementById("tela");
+const titulo = document.getElementById("tituloTela");
+
+tela.style.display = "block";
+titulo.innerText = nome;
+
+if(nome === "LOJA"){
+renderLoja();
+}
+
+
+
+
+function comprarItem(i){
+
+const item = itensLoja[i];
+
+if(moedas < item.preco){
+alert("Dinheiro insuficiente!");
+return;
+}
+
+moedas -= item.preco;
+salvarMoedas();
+atualizarHUD();
+
+let inventario = JSON.parse(localStorage.getItem("inventario")) || [];
+
+inventario.push(item.nome);
+
+localStorage.setItem("inventario", JSON.stringify(inventario));
+
+alert("Comprou: " + item.nome);
+
+}
+</script>
+<script>
+
+/* =========================
+MOEDAS
+========================= */
+
+let moedas = parseInt(localStorage.getItem("moedas")) || 1200;
+
+function salvarMoedas(){
+localStorage.setItem("moedas", moedas);
+}
+
+function atualizarHUD(){
+document.getElementById("moedasHUD").innerText = "💰 " + moedas;
+}
+
+atualizarHUD();
+
+</script>
+<style>
+.player-id{
+color:#00eaff !important; /* azul neon */
+font-weight:bold;
+}
+</style>
+<div id="tela" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.95);
+display:none;
+z-index:999999;
+color:white;
+padding:40px;
+">
+
+<h1 id="tituloTela"></h1>
+
+<button onclick="fecharTela()" style="
+margin-top:20px;
+padding:10px 20px;
+cursor:pointer;
+">FECHAR</button>
+
+</div>
+<script>
+
+/* =========================
+MENU FUNCIONANDO 100%
+========================= */
+
+function executar(i){
+
+switch(i){
+
+case 0:
+window.location.href = "personagem.html";
+break;
+
+case 1:
+window.location.href = "loja.html";
+break;
+
+case 2:
+window.location.href = "inventario.html";
+break;
+
+case 3:
+window.location.href = "missoes.html";
+break;
+
+case 4:
+window.location.href = "ranking.html";
+break;
+
+case 5:
+window.location.href = "config.html";
+break;
+
+case 6:
+window.location.href = "nome.html";
+break;
+
+}
+
+}
+
+/* =========================
+ESPERA CARREGAR (IMPORTANTE)
+========================= */
+
+window.addEventListener("load", () => {
+
+const items = document.querySelectorAll(".item"); // 👈 mais seguro
+
+items.forEach((el, i) => {
+el.onclick = () => executar(i);
+});
+
+});
+
+</script>
+<!-- MENU DE MODOS -->
+ 
+<div id="modoGame" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.95);
+display:none;
+z-index:999999;
+color:white;
+
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:20px;
+">
+
+<div class="modo-btn" onclick="startGame('TREINO')">🎯 TREINO</div>
+<div class="modo-btn" onclick="startGame('RANQUEADO')">🏆 RANQUEADO</div>
+<div class="modo-btn" onclick="startGame('CASUAL')">⚡ CASUAL</div>
+<div class="modo-btn" onclick="startGame('1v1')">⚔️ 1v1</div>
+<div class="modo-btn" onclick="startGame('1vIA')">🤖 1v IA</div>
+<div class="back-btn" onclick="fecharModo()">←</div>
+
+
+
+</div>
+
+<style>
+.modo-btn{
+position:relative;
+
+padding:20px 80px;
+font-size:22px;
+font-weight:bold;
+letter-spacing:1px;
+
+color:#eaffff;
+cursor:pointer;
+
+border-radius:14px;
+overflow:hidden;
+
+/* fundo glass */
+background:rgba(0,255,255,0.05);
+backdrop-filter:blur(10px);
+
+/* borda neon */
+border:1px solid rgba(0,255,255,0.4);
+
+/* glow */
+box-shadow:
+0 0 20px rgba(0,255,255,0.3),
+inset 0 0 10px rgba(0,255,255,0.1);
+
+transition:0.25s;
+}
+
+/* LINHA ANIMADA (energia passando) */
+.modo-btn::before{
+content:"";
+position:absolute;
+top:0;
+left:-120%;
+width:60%;
+height:100%;
+
+background:linear-gradient(
+120deg,
+transparent,
+rgba(255,255,255,0.7),
+transparent
+);
+
+transform:skewX(-25deg);
+animation:energyBtn 2.5s infinite;
+}
+
+@keyframes energyBtn{
+to{ left:140%; }
+}
+
+/* HOVER INSANO */
+.modo-btn:hover{
+transform:scale(1.08);
+
+background:rgba(0,255,255,0.12);
+
+box-shadow:
+0 0 30px #00ffff,
+0 0 80px rgba(0,255,255,0.6),
+inset 0 0 20px rgba(0,255,255,0.2);
+}
+
+/* CLICK */
+.modo-btn:active{
+transform:scale(0.95);
+}
+.modo-btn:nth-child(2){ border-color:gold; }
+.modo-btn:nth-child(3){ border-color:#00ff88; }
+.modo-btn:nth-child(4){ border-color:#ff3bff; }
+.modo-btn:nth-child(5){ border-color:#ff4444; }
+.modo-btn:hover{
+transform:scale(1.1);
+background:rgba(0,255,255,0.2);
+box-shadow:0 0 40px cyan;
+}
+.back-btn{
+position:absolute;
+top:30px;
+left:40px;
+
+font-size:45px;
+color:#00ffff;
+cursor:pointer;
+
+z-index:999999;
+
+transition:0.25s;
+
+text-shadow:
+0 0 10px #00ffff,
+0 0 40px #00ffff;
+}
+
+.back-btn:hover{
+transform:translateX(-10px) scale(1.2);
+
+text-shadow:
+0 0 20px #00ffff,
+0 0 80px #00ffff,
+0 0 120px #00ffff;
+}
+
+.back-btn:active{
+transform:scale(0.9);
+}
+</style>
+
+<script>
+
+
+function startGame(modo){
+
+console.log("modo clicado:", modo); // DEBUG
+
+// salva
+localStorage.setItem("modoJogo", modo);
+
+// pega o elemento
+const texto = document.getElementById("modoSelecionado");
+
+if(!texto){
+console.log("ERRO: não achou modoSelecionado");
+return;
+}
+
+// mostra
+texto.innerText = "Modo: " + modo;
+texto.style.opacity = "1";
+
+// fecha menu
+fecharModo();
+}
+</script>
+<script>
+window.addEventListener("load", () => {
+
+const playBtn = document.querySelector(".play");
+const menu = document.getElementById("modoGame");
+
+if(!playBtn || !menu) return;
+
+playBtn.onclick = () => {
+
+    // some com o card (rank)
+    const card = document.querySelector(".player-card");
+    if(card){
+        card.style.opacity = "0";
+        card.style.transform = "translateY(-40px)";
+    }
+
+    // efeito fundo
+    document.body.style.transition = "0.3s";
+document.body.style.filter = "brightness(0.7)";
+
+    // abre menu
+    menu.style.display = "flex";
+};
+
+});
+
+/* fechar */
+function fecharModo(){
+const menu = document.getElementById("modoGame");
+
+menu.style.display = "none";
+
+document.body.style.filter = "none";
+
+const card = document.querySelector(".player-card");
+if(card){
+    card.style.opacity = "1";
+    card.style.transform = "translateY(0)";
+}
+}
+
+function startGame(modo){
+
+// salva modo
+localStorage.setItem("modoJogo", modo);
+
+// mostra na tela
+const texto = document.getElementById("modoSelecionado");
+
+if(texto){
+texto.innerText = "Modo: " + modo;
+texto.style.opacity = "1";
+}
+
+// fecha menu
+fecharModo();
+
+}
+</script>
+
+
+</html>

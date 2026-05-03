@@ -1,0 +1,1642 @@
+<!DOCTYPE html> 
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Jogo Completo</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:black;
+}
+
+#game{
+    position:fixed;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+}
+
+#background{
+    position:absolute;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:0;
+}
+
+#foreground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    z-index:2;
+}
+
+#playerContainer{
+    position:absolute;
+    width:320px;
+    z-index:3;
+}
+
+.playerSprite{
+    position:absolute;
+    width:100%;
+    bottom:0;
+    user-select:none;
+    pointer-events:none;
+    image-rendering:pixelated;
+}
+
+.bullet{
+    position:absolute;
+    width:50px;
+    z-index:4;
+    pointer-events:none;
+    user-select:none;
+    image-rendering:pixelated;
+}
+
+#hud{
+    position:absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    color:white;
+    font-size:20px;
+    text-shadow:0 0 10px cyan;
+    z-index:5;
+    
+}
+
+</style>
+<style>
+button,
+input,
+a,
+* {
+    cursor: none !important;
+}
+</style>
+
+</head>
+<body>
+
+<div id="game">
+
+<img src="assets/FUNDO.png" id="background">
+
+<div id="hud">WASD mover • ESPAÇO pular • Clique atirar</div>
+
+<div id="playerContainer">
+
+<img src="assets/parado 1.png" id="idle1" class="playerSprite">
+<img src="assets/parado 2.png" id="idle2" class="playerSprite" style="display:none;">
+
+<img src="assets/correndo 1.png" id="run1" class="playerSprite" style="display:none;">
+<img src="assets/correndo2.png" id="run2" class="playerSprite" style="display:none;">
+
+<img src="assets/PULOFMN.png" id="jumpSprite" class="playerSprite" style="display:none;">
+<img src="assets/aterrisagem.png" id="landSprite" class="playerSprite" style="display:none;">
+
+<img src="assets/tiroFM.png" id="shoot1" class="playerSprite" style="display:none;">
+<img src="assets/TIROFM2.png" id="shoot2" class="playerSprite" style="display:none;">
+
+</div>
+
+<img src="assets/FRENTE.png" id="foreground">
+
+</div>
+
+<script>
+
+const container = document.getElementById("playerContainer");
+let personagem = localStorage.getItem("personagem");
+let invertido = false;
+
+if(personagem === "LUKY" || personagem === "LULY"){
+    invertido = true;
+}
+
+const idle1 = document.getElementById("idle1");
+const idle2 = document.getElementById("idle2");
+const run1 = document.getElementById("run1");
+const run2 = document.getElementById("run2");
+const jumpSprite = document.getElementById("jumpSprite");
+const landSprite = document.getElementById("landSprite");
+const shoot1 = document.getElementById("shoot1");
+const shoot2 = document.getElementById("shoot2");
+if(personagem === "MATHEUS"){
+
+    idle1.src = "assets/PARADOMS1.png";
+    idle2.src = "assets/PARADOMS2.png";
+
+    run1.src = "assets/CORRENDOMS1.png";
+    run2.src = "assets/CORRENDOMS2.png";
+
+    jumpSprite.src = "assets/PULOMS.png";
+    landSprite.src = "assets/ATERRISAGEMMS.png";
+
+    shoot1.src = "assets/ATIRANDO1MS.png";
+    shoot2.src = "assets/ATIRANDO2MS.png";
+
+}
+function aplicarPersonagem(personagem, sprites){
+
+    if(personagem === "LUKY"){
+
+        sprites.idle1.src = "assets/LUKY.png";
+        sprites.idle2.src = "assets/LUKY2.png";
+
+        sprites.run1.src = "assets/CORRENDOLUKY.png";
+        sprites.run2.src = "assets/CORRENDOLUKY2.png";
+
+        sprites.jump.src = "assets/PULO.LUKY.png";
+
+        if(sprites.land){
+            sprites.land.src = "assets/ATERISAGEM.LUKY.png";
+        }
+
+        sprites.shoot1.src = "assets/TIROLUKY1.png";
+        sprites.shoot2.src = "assets/TIROLUKY2.png";
+    }
+    
+    if(personagem === "LULY"){
+
+        sprites.idle1.src = "assets/LULY.png";
+        sprites.idle2.src = "assets/PARADA.LULY2.png";
+
+        sprites.run1.src = "assets/lulycorrend2.png";
+        sprites.run2.src = "assets/lulycorrendo1.png";
+
+        sprites.jump.src = "assets/PULO.LULY.png";
+
+        if(sprites.land){
+            sprites.land.src = "assets/ATERISAGEM.LULY.png";
+        }
+
+        sprites.shoot1.src = "assets/TIRO.LULY1.png";
+        sprites.shoot2.src = "assets/tiro.luly2.png";
+    }
+}
+aplicarPersonagem(personagem, {
+    idle1,
+    idle2,
+    run1,
+    run2,
+    jump: jumpSprite,
+    land: landSprite,
+    shoot1,
+    shoot2
+});
+let posX = 400;
+let posY = 220;
+
+let velocityY = 0;
+let gravity = 0.5;
+
+let isJumping = false;
+let isLanding = false;
+let isShooting = false;
+let facingRight = true;
+
+const groundLevel = 220;
+const keys = {};
+
+let frame = 0;
+let frameTimer = 0;
+
+const idleDelay = 30;
+const runDelay = 10;
+const shootDelay = 6;
+
+let bullets = [];
+
+function hideAll(){
+    idle1.style.display="none";
+    idle2.style.display="none";
+    run1.style.display="none";
+    run2.style.display="none";
+    jumpSprite.style.display="none";
+    landSprite.style.display="none";
+    shoot1.style.display="none";
+    shoot2.style.display="none";
+}
+
+document.addEventListener("keydown",e=>{
+    keys[e.key.toLowerCase()] = true;
+
+    if(e.code==="Space" && !isJumping){
+        velocityY=-14;
+        isJumping=true;
+    }
+});
+
+document.addEventListener("keyup",e=>{
+    keys[e.key.toLowerCase()] = false;
+});
+
+document.addEventListener("mousedown",e=>{
+    if(e.button===0 && !isShooting){
+        isShooting = true;
+        frame = 0;
+        shoot();
+    }
+});
+
+function shoot(){
+
+    let shots = 0;
+
+    function createBullet(){
+        const bullet = document.createElement("img");
+        bullet.src = "assets/DISPARO FM.png";
+        bullet.classList.add("bullet");
+
+        let bx = facingRight ? posX + 220 : posX - 60;
+        let by = window.innerHeight - posY - 150;
+
+        bullet.style.width = "60px";
+        bullet.style.left = bx + "px";
+        bullet.style.top = by + "px";
+
+        document.getElementById("game").appendChild(bullet);
+
+        bullets.push({
+            element: bullet,
+            x: bx,
+            speed: facingRight ? 6 : -6 // 🔥 mais rápido também
+        });
+        const s = document.getElementById("shootSound");
+if(s){
+    s.currentTime = 0;
+    s.play().catch(()=>{});
+}
+new Audio("assets/laser.mp3").play();
+    }
+
+    // 💥 PRIMEIRO TIRO INSTANTÂNEO
+    createBullet();
+    shots++;
+
+    const interval = setInterval(()=>{
+
+        createBullet();
+        shots++;
+
+        if(shots >= 3){
+            clearInterval(interval);
+        }
+
+    }, 140); // mais rápido
+}
+function updateBullets(){
+    bullets.forEach((b,i)=>{
+        b.x+=b.speed;
+        b.element.style.left=b.x+"px";
+
+        if(b.x>window.innerWidth||b.x<0){
+            b.element.remove();
+            bullets.splice(i,1);
+        }
+    });
+}
+
+function update(){
+
+    let isRunning = false;
+
+   function virar(direita){
+
+    if(invertido){
+        // Luky e Luly
+        if(direita){
+            container.style.transform = "scaleX(-1)";
+        }else{
+            container.style.transform = "scaleX(1)";
+        }
+    }else{
+        // Matheus (normal)
+        if(direita){
+            container.style.transform = "scaleX(1)";
+        }else{
+            container.style.transform = "scaleX(-1)";
+        }
+    }
+}
+if(keys["a"]){
+    posX -= 2.6;
+    virar(false);
+    facingRight = false;
+    isRunning = true;
+}
+
+if(keys["d"]){
+    posX += 2.6;
+    virar(true);
+    facingRight = true;
+    isRunning = true;
+}
+    velocityY+=gravity;
+    posY-=velocityY;
+
+    if(posY<=groundLevel){
+        if(isJumping){
+            isLanding = true;
+            setTimeout(()=>isLanding=false,200);
+        }
+        posY=groundLevel;
+        velocityY=0;
+        isJumping=false;
+    }
+
+    frameTimer++;
+    hideAll();
+
+    if(isShooting){
+        if(frameTimer>=shootDelay){
+            frame++;
+            frameTimer=0;
+        }
+
+        if(frame%2===0){
+            shoot1.style.display="block";
+        }else{
+            shoot2.style.display="block";
+        }
+
+        if(frame>6){
+            isShooting=false;
+            frame=0;
+        }
+    }
+    else if(isJumping){
+        jumpSprite.style.display="block";
+    }
+    else if(isLanding){
+        landSprite.style.display="block";
+    }
+    else if(isRunning){
+        if(frameTimer>=runDelay){
+            frame++;
+            frameTimer=0;
+        }
+        (frame%2===0?run1:run2).style.display="block";
+    }
+    else{
+        if(frameTimer>=idleDelay){
+            frame++;
+            frameTimer=0;
+        }
+        (frame%2===0?idle1:idle2).style.display="block";
+    }
+
+    container.style.left=posX+"px";
+    container.style.bottom=posY+"px";
+
+    updateBullets();
+
+    requestAnimationFrame(update);
+    // ================= LIMITE DE TELA =================
+
+if(posX < 0){
+    posX = 0;
+}
+
+if(posX > window.innerWidth - 200){
+    posX = window.innerWidth - 200;
+}
+}
+
+update();
+
+/* ✅ FUNÇÃO DO BOTÃO OK */
+function fecharTutorial(){
+    document.getElementById("tutorialModal").style.display = "none";
+
+    // mostra missão
+    document.getElementById("missaoTopo").style.display = "block";
+
+    // 🔥 inimigo só ativa depois de 5 segundos
+    setTimeout(()=>{
+        enemyActive = true;
+    }, 5000);
+}
+
+</script>
+
+<!-- ================= TUTORIAL ================= -->
+
+<div id="tutorialModal" class="overlay">
+
+  <div class="tutorial-box">
+
+    <h1>🎮 COMO JOGAR</h1>
+
+    <div class="commands">
+      <p><span>A / ←</span> Andar para esquerda</p>
+      <p><span>D / →</span> Andar para direita</p>
+      <p><span>ESPAÇO</span> Pular</p>
+      <p><span>BOTÃO ESQUERDO DO MOUSE</span> Atirar</p>
+    </div>
+
+    <button onclick="fecharTutorial()">OK</button>
+
+  </div>
+</div>
+
+<style>
+.overlay{
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(20,20,40,0.95), rgba(0,0,0,0.98));
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.tutorial-box{
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(0,255,255,0.3);
+  padding: 60px;
+  border-radius: 25px;
+  text-align: center;
+  color: white;
+  font-family: 'Segoe UI', sans-serif;
+  width: 520px;
+  max-width: 90%;
+  box-shadow: 
+    0 0 40px rgba(0,255,255,0.4),
+    0 0 80px rgba(138,43,226,0.4);
+}
+
+button{
+  margin-top: 35px;
+  padding: 14px 45px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #00ffff, #8a2be2);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+</style>
+<!-- ================= INIMIGO QUE SEGUE AO CLICAR ================= -->
+
+<!-- ================= INIMIGO ================= -->
+
+<div id="enemy" style="
+    position:absolute;
+    width:280px;
+    bottom:220px;
+    left:1000px;
+    z-index:3;
+">
+
+    <!-- ANDAR 1 -->
+    <img src="assets/inimig and.png" id="enemyWalk1" style="
+        width:100%;
+        image-rendering:pixelated;
+        pointer-events:none;
+    ">
+
+    <!-- ANDAR 2 -->
+    <img src="assets/inimigo andando.png" id="enemyWalk2" style="
+        width:100%;
+        display:none;
+        image-rendering:pixelated;
+        pointer-events:none;
+    ">
+
+</div>
+
+<script>
+let enemy = document.getElementById("enemy");
+let enemyWalk1 = document.getElementById("enemyWalk1");
+let enemyWalk2 = document.getElementById("enemyWalk2");
+
+let enemyX = 1000;
+let enemySpeed = 1.6;
+let enemyActive = false;
+
+let enemyFrame = 0;
+let enemyFrameTimer = 0;
+
+
+function enemyLoop(){
+
+    if(enemyActive){
+
+        // SEGUE O PLAYER USANDO posX
+        if(Math.abs(enemyX - posX) > 5){
+
+            if(enemyX > posX){
+                enemyX -= enemySpeed;
+                enemy.style.transform = "scaleX(-1)";
+            } else {
+                enemyX += enemySpeed;
+                enemy.style.transform = "scaleX(1)";
+            }
+
+            // 🔥 ANIMAÇÃO DE ANDAR
+            enemyFrameTimer++;
+            if(enemyFrameTimer > 15){
+                enemyFrame++;
+                enemyFrameTimer = 0;
+            }
+
+            if(enemyFrame % 2 === 0){
+                enemyWalk1.style.display = "block";
+                enemyWalk2.style.display = "none";
+            } else {
+                enemyWalk1.style.display = "none";
+                enemyWalk2.style.display = "block";
+            }
+
+        }
+
+        enemy.style.left = enemyX + "px";
+    }
+
+    requestAnimationFrame(enemyLoop);
+}
+
+enemyLoop();
+</script>
+<script>window.addEventListener("load", () => {
+    if (performance.getEntriesByType("navigation")[0].type === "reload") {
+        window.location.href = "jog.html";
+    }
+});
+</script>
+<style>
+
+#playerHUD{
+    position:fixed;
+    bottom:30px;
+    left:30px;
+    z-index:9999;
+    font-family:Orbitron, Arial;
+    color:#00ffff;
+}
+
+.hudBox{
+    padding:12px 18px;
+    border-radius:12px;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(6px);
+    box-shadow:0 0 20px rgba(0,255,255,0.3);
+}
+
+.hudLabel{
+    font-size:14px;
+    letter-spacing:3px;
+    color:#00ffff;
+    text-shadow:0 0 10px #00ffff, 0 0 20px #00ffff;
+}
+
+.hudBar{
+    width:260px;
+    height:14px;
+    border-radius:10px;
+    background:#111;
+    overflow:hidden;
+}
+
+.hudFill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#00ffff,#00ff99);
+    box-shadow:0 0 12px #00ffff;
+    transition:width 0.25s;
+}
+
+</style>
+
+<div id="playerHUD">
+    <div class="hudBox">
+        <div class="hudLabel" id="playerName">VITAL</div>
+        <div class="hudBar">
+            <div id="playerBar" class="hudFill"></div>
+        </div>
+    </div>
+</div><style>
+
+.enemyHealthBar{
+    position:absolute;
+    width:120px;
+    height:8px;
+    background:#111;
+    border-radius:6px;
+    overflow:hidden;
+    z-index:10;
+}
+
+.enemyHealthFill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#ff0033,#ff0000);
+    box-shadow:0 0 8px red;
+    transition:width 0.2s;
+}
+
+</style>
+<style>
+body{
+    cursor:none;
+}
+
+/* SETA */
+.cursorArrow{
+    position:fixed;
+    width:22px;
+    height:22px;
+    pointer-events:none;
+    z-index:99999;
+}
+
+.cursorArrow::before{
+    content:"";
+    position:absolute;
+    border-left:14px solid #0ff;
+    border-top:8px solid transparent;
+    border-bottom:8px solid transparent;
+
+    animation:pulse 1.2s infinite ease-in-out;
+
+    filter:
+        drop-shadow(0 0 6px #0ff)
+        drop-shadow(0 0 15px rgba(0,255,255,0.9));
+}
+
+/* PULSO */
+@keyframes pulse{
+    0%,100%{
+        filter:
+            drop-shadow(0 0 6px #0ff)
+            drop-shadow(0 0 15px rgba(0,255,255,0.8));
+    }
+    50%{
+        filter:
+            drop-shadow(0 0 12px #0ff)
+            drop-shadow(0 0 30px rgba(0,255,255,1));
+    }
+}
+
+/* RASTRO */
+.trail{
+    position:fixed;
+    width:5px;
+    height:5px;
+    background:#0ff;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:99998;
+
+    box-shadow:0 0 10px #0ff;
+
+    animation:fadeOut 0.5s linear forwards;
+}
+
+@keyframes fadeOut{
+    to{
+        opacity:0;
+        transform:scale(0.3);
+    }
+}
+</style>
+
+<div id="enemyHealth" class="enemyHealthBar">
+    <div id="enemyBar" class="enemyHealthFill"></div>
+</div><script>
+
+// VIDA
+let playerLife = 100;
+let enemyLife = 100;
+
+let maxLife = 100;
+
+// posiciona barra do inimigo
+function updateEnemyBarPosition(){
+
+    let rect = enemy.getBoundingClientRect();
+
+    let bar = document.getElementById("enemyHealth");
+
+    bar.style.left = (rect.left + rect.width/2 - 60) + "px";
+    bar.style.top = (rect.top - 15) + "px";
+}
+
+// UI
+function updateLifeUI(){
+
+    document.getElementById("playerBar").style.width =
+        (playerLife/maxLife*100) + "%";
+
+    document.getElementById("enemyBar").style.width =
+        (enemyLife/maxLife*100) + "%";
+}
+
+// dano visual
+function hitFlash(el){
+    el.style.filter = "brightness(2)";
+    setTimeout(()=> el.style.filter="none",100);
+}
+
+// colisão
+let lastHitTime = 0;
+
+function checkCollision(){
+
+    let now = Date.now();
+
+    let p = container.getBoundingClientRect();
+    let e = enemy.getBoundingClientRect();
+
+    let hit = !(
+        p.right < e.left ||
+        p.left > e.right ||
+        p.bottom < e.top ||
+        p.top > e.bottom
+    );
+
+    if(hit && now - lastHitTime > 500){ // ⏱️ 0.5s de intervalo
+
+        playerLife -= 5; // dano real agora
+        if(playerLife < 0) playerLife = 0;
+
+        hitFlash(container);
+
+        lastHitTime = now;
+    }
+}
+
+// tiro
+function checkBulletHit(){
+
+    bullets.forEach((b,i)=>{
+        if(!b || !b.element) return;
+
+        let br = b.element.getBoundingClientRect();
+        let er = enemy.getBoundingClientRect();
+
+        let hit = !(
+            br.right < er.left ||
+            br.left > er.right ||
+            br.bottom < er.top ||
+            br.top > er.bottom
+        );
+
+        if(hit){
+            enemyLife -= 4;
+            if(enemyLife < 0) enemyLife = 0;
+
+            hitFlash(enemy);
+
+            b.element.remove();
+            bullets[i] = null;
+            showDamage(enemy.getBoundingClientRect().left, enemy.getBoundingClientRect().top, 4);
+        }
+    });
+
+    bullets = bullets.filter(b=>b!==null);
+}
+
+// loop
+function lifeLoop(){
+
+    checkCollision();
+    checkBulletHit();
+    updateLifeUI();
+    updateEnemyBarPosition();
+    if(playerLife <= 0){
+    document.getElementById("gameOverScreen").style.display = "flex";
+    enemyActive = false;
+    return;
+}
+
+    requestAnimationFrame(lifeLoop);
+}
+
+lifeLoop();
+
+</script><!-- ================= SISTEMA DE INIMIGOS PRO ================= -->
+
+<script>
+
+// ================= CONFIG =================
+let enemyAlive = true;
+let respawnTime = 2000; // tempo pra nascer outro
+
+// ================= MORTE DO INIMIGO =================
+function killEnemy(){
+    if(!enemyAlive) return;
+
+    enemyAlive = false;
+
+    // ✅ soma corretamente
+    kills++;
+    document.getElementById("killNumber").innerText = kills;
+
+    // efeito visual
+    enemy.style.transition = "all 0.4s ease";
+    enemy.style.transform += " scale(0.5)";
+    enemy.style.opacity = "0";
+
+    setTimeout(()=>{
+        enemy.style.display = "none";
+        spawnEnemy();
+    }, 400);
+   if(kills === 3){
+
+    const portal = document.getElementById("portal");
+    const arrow = document.getElementById("portalArrow");
+
+    portal.style.transform = "translateX(-50%) scale(1)";
+    arrow.style.display = "block";
+
+    // 🔥 entra automaticamente após 2 segundos
+    setTimeout(()=>{
+        window.location.href = "loby.html";
+    }, 2000);
+}
+}
+let kills = 0;
+
+
+// ================= SPAWN =================
+let spawnSide = "right";
+
+function spawnEnemy(){
+
+    setTimeout(()=>{
+
+        // RESET TOTAL
+        enemyLife = 100;
+        enemyAlive = true;
+        enemyActive = false;
+
+        enemyFrame = 0;
+        enemyFrameTimer = 0;
+
+        // alterna lado
+        spawnSide = (spawnSide === "right") ? "left" : "right";
+
+        if(spawnSide === "right"){
+            enemyX = window.innerWidth + 300;
+            enemy.style.transform = "scaleX(-1)";
+        }else{
+            enemyX = -300;
+            enemy.style.transform = "scaleX(1)";
+        }
+
+        // 🔥 AQUI ESTAVA O BUG PRINCIPAL
+        enemy.style.left = enemyX + "px";
+
+        enemy.style.display = "block";
+        enemy.style.opacity = "1";
+
+        // ENTRADA SUAVE (sem conflito com loop)
+        let enter = setInterval(()=>{
+
+            if(spawnSide === "right"){
+                enemyX -= 4;
+                if(enemyX <= window.innerWidth - 300){
+                    clearInterval(enter);
+                    enemyActive = true;
+                }
+            }else{
+                enemyX += 4;
+                if(enemyX >= 50){
+                    clearInterval(enter);
+                    enemyActive = true;
+                }
+            }
+
+            enemy.style.left = enemyX + "px";
+
+        },16);
+
+    }, respawnTime);
+}
+// ================= MODIFICA O DANO =================
+// (sem remover nada, só melhora comportamento)
+const originalCheckBulletHit = checkBulletHit;
+
+checkBulletHit = function(){
+
+    originalCheckBulletHit();
+
+    if(enemyLife <= 0 && enemyAlive){
+        killEnemy();
+    }
+    checkBulletHit = function(){
+
+    if(!enemyAlive) return; // 🔥 ESSENCIAL
+
+    originalCheckBulletHit();
+
+    if(enemyLife <= 0 && enemyAlive){
+        killEnemy();
+    }
+};
+};
+// ================= NOME DO PLAYER =================
+
+// ================= NOME DO PLAYER =================
+
+let nomeJogador = localStorage.getItem("nomeUsuario");
+
+if(nomeJogador){
+    document.getElementById("playerName").innerText =
+        "👤 " + nomeJogador.toUpperCase();
+} else {
+    document.getElementById("playerName").innerText = "👤 PLAYER";
+}
+if(nomeJogador){
+    document.getElementById("playerName").innerText = nomeJogador.toUpperCase();
+
+}
+function retryGame(){
+    window.location.href = "tutorial.html";
+}
+
+function goToMenu(){
+    window.location.href = "jog.html";
+}
+function showDamage(x,y,value){
+
+    const dmg = document.createElement("div");
+    dmg.className = "damageText";
+    dmg.innerText = value;
+
+    dmg.style.left = x + "px";
+    dmg.style.top = y + "px";
+
+    document.body.appendChild(dmg);
+
+    setTimeout(()=> dmg.remove(),800);
+}
+</script>
+<div id="gameOverScreen" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:99999;
+flex-direction:column;
+color:white;
+">
+
+<h1 style="font-size:50px; margin-bottom:30px; color:red;">
+GAME OVER
+</h1>
+
+<button onclick="retryGame()">TENTAR NOVAMENTE</button>
+<button onclick="goToMenu()">IR PARA O MENU</button>
+
+</div>
+<style>
+.damageText{
+    position:absolute;
+    color:#ff4444;
+    font-weight:bold;
+    font-size:20px;
+    pointer-events:none;
+    animation:floatUp 0.8s ease-out forwards;
+    text-shadow:0 0 10px red;
+    z-index:9999;
+}
+
+@keyframes floatUp{
+    0%{opacity:1; transform:translateY(0);}
+    100%{opacity:0; transform:translateY(-40px);}
+    
+}
+</style>
+<div id="killUI">
+    <span>KILLS</span>
+    <div id="killNumber">0</div>
+</div>
+<style>
+#killUI{
+    position:fixed;
+    top:20px;
+    right:30px;
+    text-align:center;
+    font-family:Orbitron, Arial;
+    color:#00ffff;
+    z-index:9999;
+}
+
+#killUI span{
+    font-size:12px;
+    letter-spacing:4px;
+    opacity:0.7;
+}
+
+#killNumber{
+    font-size:40px;
+    font-weight:bold;
+    text-shadow:0 0 20px #00ffff, 0 0 40px #00ffff;
+    transition:0.2s;
+}
+
+</style>
+<div class="cursorArrow" id="cursorArrow"></div>
+<script>
+document.addEventListener("mousemove", function(e){
+
+    const cursor = document.getElementById("cursorArrow");
+    if(!cursor) return;
+
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+
+    /* RASTRO LEVE (não trava) */
+    if(Math.random() > 0.7){
+        const trail = document.createElement("div");
+        trail.className = "trail";
+        trail.style.left = e.clientX + "px";
+        trail.style.top = e.clientY + "px";
+
+        document.body.appendChild(trail);
+
+        setTimeout(()=>{
+            trail.remove();
+        },500);
+    }
+
+});
+</script>
+<script>
+document.querySelectorAll("button, input, a").forEach(el=>{
+    el.addEventListener("mouseenter", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1.4)";
+    });
+
+    el.addEventListener("mouseleave", ()=>{
+        document.getElementById("cursorArrow").style.transform = "scale(1)";
+    });
+});
+</script>
+<!-- MISSÃO NO TOPO -->
+<div id="missaoTopo">ELIMINE TRÊS INIMIGOS</div>
+
+<style>
+#missaoTopo{
+    position:fixed;
+    top:80px; /* 🔥 mais para baixo */
+    left:50%;
+    transform:translateX(-50%);
+
+    font-size:38px;
+    font-weight:bold;
+    letter-spacing:4px;
+
+    color:#00ffff;
+    font-family:Orbitron, Arial;
+
+    text-shadow:
+        0 0 5px #00ffff,
+        0 0 15px #00ffff,
+        0 0 30px #00ffff;
+
+    z-index:99999;
+
+    animation:glow 1.5s infinite alternate;
+
+    display:none; /* 🔥 começa escondido */
+}
+
+@keyframes glow{
+    from{ opacity:0.7; }
+    to{
+        opacity:1;
+        text-shadow:
+            0 0 10px #00ffff,
+            0 0 30px #00ffff,
+            0 0 60px #00ffff;
+    }
+}
+</style>
+
+<script>
+// 🔥 MOSTRAR SÓ DEPOIS DO OK
+const originalFechar = fecharTutorial;
+
+fecharTutorial = function(){
+    originalFechar(); // mantém seu código original
+
+    document.getElementById("missaoTopo").style.display = "block";
+};
+let portalAtivo = false;
+
+function checkPortal(){
+
+    if(!portalAtivo) return;
+
+    const portal = document.getElementById("portal");
+
+    let p = container.getBoundingClientRect();
+    let po = portal.getBoundingClientRect();
+
+    let entrou = !(
+        p.right < po.left ||
+        p.left > po.right ||
+        p.bottom < po.top ||
+        p.top > po.bottom
+    );
+
+    if(entrou){
+        // 🔥 troca de fase
+        window.location.href = "fase2.html"; // MUDE AQUI
+    }
+}
+
+// roda junto com o jogo
+setInterval(checkPortal, 100);
+</script>
+<div id="portal"></div>
+<div id="portalArrow">⬇ ENTRE</div>
+
+<style>
+#portal{
+    position:absolute;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:radial-gradient(circle,#00ffff,#001a1a);
+    box-shadow:0 0 40px #00ffff, 0 0 80px #00ffff;
+    bottom:200px;
+    left:50%;
+    transform:translateX(-50%) scale(0);
+    z-index:10;
+    transition:0.5s;
+}
+
+#portalArrow{
+    position:absolute;
+    bottom:330px;
+    left:50%;
+    transform:translateX(-50%);
+    color:#00ffff;
+    font-size:20px;
+    font-family:Orbitron;
+    text-shadow:0 0 10px #00ffff;
+    display:none;
+    animation:piscar 1s infinite;
+}
+
+@keyframes piscar{
+    0%,100%{opacity:1;}
+    50%{opacity:0.3;}
+}
+
+</style>
+<!-- ================= PAUSE PRO BONITO ================= -->
+
+<button id="pauseBtnAAA">
+    <span class="pauseIcon"></span>
+</button>
+
+<div id="pauseOverlay">
+    <div class="pauseBox">
+        <h1>PAUSED</h1>
+        <button onclick="togglePause()">CONTINUE</button>
+        <button onclick="retryGame()">RESTART</button>
+        <button onclick="goToMenu()">MENU</button>
+    </div>
+</div>
+
+<style>
+/* 🔥 BOTÃO TOP ESQUERDO (VISÍVEL E BONITO) */
+#pauseBtnAAA{
+    position:fixed;
+    top:20px;
+    left:20px;
+
+    width:52px;
+    height:52px;
+
+    border-radius:14px;
+    border:1px solid rgba(0,255,255,0.4);
+
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(8px);
+
+    box-shadow:
+        0 0 10px rgba(0,255,255,0.6),
+        0 0 25px rgba(0,255,255,0.3);
+
+    z-index:99999;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    transition:0.2s;
+}
+
+/* HOVER */
+#pauseBtnAAA:hover{
+    transform:scale(1.08);
+    box-shadow:
+        0 0 15px rgba(0,255,255,0.9),
+        0 0 35px rgba(0,255,255,0.5);
+}
+
+/* ÍCONE PAUSE / PLAY */
+.pauseIcon{
+    width:14px;
+    height:18px;
+    position:relative;
+}
+
+.pauseIcon::before,
+.pauseIcon::after{
+    content:"";
+    position:absolute;
+    width:4px;
+    height:100%;
+    background:#00ffff;
+    box-shadow:0 0 8px #00ffff;
+}
+
+.pauseIcon::before{
+    left:0;
+}
+
+.pauseIcon::after{
+    right:0;
+}
+
+/* QUANDO ESTIVER PAUSADO → VIRA PLAY */
+#pauseBtnAAA.play .pauseIcon{
+    width:0;
+    height:0;
+    border-left:14px solid #00ffff;
+    border-top:9px solid transparent;
+    border-bottom:9px solid transparent;
+}
+
+#pauseBtnAAA.play .pauseIcon::before,
+#pauseBtnAAA.play .pauseIcon::after{
+    display:none;
+}
+
+/* OVERLAY BONITO */
+#pauseOverlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(14px);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    opacity:0;
+    pointer-events:none;
+
+    z-index:99998;
+    transition:0.3s;
+}
+
+#pauseOverlay.active{
+    opacity:1;
+    pointer-events:all;
+}
+
+/* BOX */
+.pauseBox{
+    text-align:center;
+    color:white;
+    font-family:Segoe UI;
+
+    transform:scale(0.9);
+    opacity:0;
+    transition:0.3s;
+}
+
+#pauseOverlay.active .pauseBox{
+    transform:scale(1);
+    opacity:1;
+}
+
+.pauseBox h1{
+    font-size:46px;
+    letter-spacing:6px;
+    margin-bottom:30px;
+
+    text-shadow:0 0 15px #00ffff;
+}
+
+/* BOTÕES */
+.pauseBox button{
+    display:block;
+    margin:12px auto;
+    padding:12px 50px;
+
+    font-size:16px;
+    letter-spacing:2px;
+
+    background:rgba(0,0,0,0.4);
+    border:1px solid rgba(0,255,255,0.3);
+
+    color:#00ffff;
+    border-radius:10px;
+
+    transition:0.2s;
+}
+
+.pauseBox button:hover{
+    background:#00ffff;
+    color:black;
+    transform:scale(1.05);
+}
+</style>
+
+<script>
+let isPaused = false;
+
+const btn = document.getElementById("pauseBtnAAA");
+
+function togglePause(){
+    isPaused = !isPaused;
+
+    document.getElementById("pauseOverlay").classList.toggle("active");
+
+    btn.classList.toggle("play"); // 🔥 troca ícone
+
+    if(!isPaused){
+        update();
+    }
+}
+
+btn.onclick = togglePause;
+
+/* 🔥 TRAVA O JOGO */
+const _update = update;
+update = function(){
+    if(isPaused) return;
+    _update();
+};
+
+const _enemyLoop = enemyLoop;
+enemyLoop = function(){
+    if(isPaused){
+        requestAnimationFrame(enemyLoop);
+        return;
+    }
+    _enemyLoop();
+};
+
+const _lifeLoop = lifeLoop;
+lifeLoop = function(){
+    if(isPaused){
+        requestAnimationFrame(lifeLoop);
+        return;
+    }
+    _lifeLoop();
+};
+
+/* ESC */
+document.addEventListener("keydown", e=>{
+    if(e.key === "Escape") togglePause();
+});
+
+</script>
+<audio id="bgMusic" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+
+/* 🔥 TOCA UMA VEZ SÓ (SEM SPAM, SEM BUG) */
+function startMusicOnce(){
+
+    music.volume = 0.3;
+
+    music.play().catch(()=>{});
+
+    // remove todos os eventos depois de tocar
+    document.removeEventListener("click", startMusicOnce);
+    document.removeEventListener("keydown", startMusicOnce);
+}
+
+/* só esses dois eventos (mais estável) */
+// ❌ DESATIVADO
+// document.addEventListener("click", startMusicOnce);
+// document.addEventListener("keydown", startMusicOnce);
+</script>
+<audio id="transitionSound" preload="auto">
+    <source src="assets/transition.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let audioUnlocked = false;
+
+/* 🔓 desbloqueia áudio UMA vez */
+function unlockAudio(){
+    if(audioUnlocked) return;
+
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.volume = 0; // mudo só pra destravar
+    snd.play().then(()=>{
+        snd.pause();
+        snd.currentTime = 0;
+        snd.volume = 0.5; // volta volume normal
+        audioUnlocked = true;
+        console.log("🔓 áudio liberado");
+    }).catch(()=>{});
+}
+
+/* primeiro input do usuário */
+document.addEventListener("click", unlockAudio, { once:true });
+document.addEventListener("keydown", unlockAudio, { once:true });
+
+/* 🔊 tocar som de transição (já desbloqueado) */
+function playTransitionSound(){
+    const snd = document.getElementById("transitionSound");
+    if(!snd) return;
+
+    snd.currentTime = 0;
+    snd.play().catch(()=>{});
+}
+</script>
+<script>
+/* 🔥 envia sinal pro main liberar música */
+window.parent.postMessage("startMusic", "*");
+</script>
+<script>
+document.addEventListener("click", ()=>{
+    window.parent.postMessage("clickSound", "*");
+});
+</script>
+<script>
+document.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+        window.parent.postMessage("uiSound", "*");
+    });
+});
+</script>
+<script>
+window.addEventListener("load", () => {
+    const music = document.getElementById("bgMusic");
+
+    if(music){
+        music.pause();
+        music.currentTime = 0;
+
+        // 🔥 TROCA A MÚSICA AQUI
+        music.src = "assets/musica_tutorial.mp3";
+
+        // toca quando o usuário interagir
+        document.addEventListener("click", () => {
+            music.volume = 0.3;
+            music.play().catch(()=>{});
+        }, { once: true });
+    }
+});
+</script>
+<script>
+window.parent.postMessage("stopMusic", "*");
+</script>
+<audio id="jumpSound">
+    <source src="assets/pulo.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let podeTocar = true;
+
+document.addEventListener("keydown", function(e){
+
+    if(e.code === "Space" && podeTocar){
+
+        podeTocar = false;
+
+        const s = document.getElementById("jumpSound");
+        if(s){
+            s.currentTime = 0;
+            s.play().catch(()=>{});
+        }
+
+        // tempo do pulo (ajusta se quiser)
+        setTimeout(()=>{
+            podeTocar = true;
+        }, 500);
+    }
+
+});
+</script>
+<audio id="landSound">
+    <source src="assets/land.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let estavaNoAr = false;
+
+function checarChao(){
+
+    if(typeof isJumping !== "undefined"){
+
+        // quando estava no ar e agora não está mais
+        if(estavaNoAr && !isJumping){
+
+            const s = document.getElementById("landSound");
+            if(s){
+                s.currentTime = 0;
+                s.play().catch(()=>{});
+            }
+        }
+
+        // salva estado atual
+        estavaNoAr = isJumping;
+    }
+
+    requestAnimationFrame(checarChao);
+}
+
+checarChao();
+</script>
+<audio id="runSound" loop>
+    <source src="assets/run.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const runSound = document.getElementById("runSound");
+
+function controlarSomPasso(){
+
+    if(typeof keys !== "undefined" && typeof isJumping !== "undefined"){
+
+        const andando = (keys["a"] || keys["d"]) && !isJumping;
+
+        if(andando){
+            if(runSound.paused){
+                runSound.volume = 0.4;
+                runSound.play().catch(()=>{});
+            }
+        }else{
+            runSound.pause();
+            runSound.currentTime = 0;
+        }
+    }
+
+    requestAnimationFrame(controlarSomPasso);
+}
+
+controlarSomPasso();
+</script>
+<audio id="spawnSound">
+    <source src="assets/spawn.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let ultimoEstadoInimigo = false;
+
+function detectarSpawn(){
+
+    if(typeof enemyActive !== "undefined"){
+
+        // quando estava falso e vira true → inimigo apareceu
+        if(!ultimoEstadoInimigo && enemyActive){
+
+            const s = document.getElementById("spawnSound");
+            if(s){
+                s.currentTime = 0;
+                s.play().catch(()=>{});
+            }
+        }
+
+        ultimoEstadoInimigo = enemyActive;
+    }
+
+    requestAnimationFrame(detectarSpawn);
+}
+
+detectarSpawn();
+</script>
+<audio id="shootSound">
+    <source src="assets/laser.mp3" type="audio/mpeg">
+</audio>
+<audio id="deathSound">
+    <source src="assets/death.mp3" type="audio/mpeg">
+</audio>
+</body>
+</html>
